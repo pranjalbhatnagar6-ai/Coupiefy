@@ -1,0 +1,228 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Your Email — Coupiefy</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#F21F2B',
+        'accent-text': '#D91420',
+        'accent-tint': '#FFEDEB',
+        'primary': '#111111',
+        'on-primary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-secondary': '#F5F5F5',
+        'on-surface-muted': '#666666',
+        'surface-dark': '#080808',
+        'on-surface-dark': '#FFFFFF',
+        'on-surface-dark-muted': '#A3A3A3',
+        'border': '#EAEAEA',
+        'border-dark': '#262626',
+        'verified-bg': '#DCFCE7',
+        'verified-text': '#15803D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'code': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '70px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '800' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'code-md': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Red+Hat+Mono:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface-secondary text-on-surface font-body antialiased min-h-[1024px] flex flex-col items-center justify-center p-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <main class="w-full max-w-md flex flex-col items-center gap-gutter-lg">
+
+    <!-- Auth Card -->
+    <div class="w-full rounded-xl bg-surface border border-border p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+
+      <!-- Coupiefy Branding -->
+      <div class="flex items-center justify-between">
+        <a href="#top" class="inline-flex items-center gap-2.5">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M21.41 11.58L12.41 2.58C12.05 2.22 11.55 2 11 2H4C2.9 2 2 2.9 2 4V11C2 11.55 2.22 12.05 2.59 12.42L11.59 21.42C11.95 21.78 12.45 22 13 22C13.55 22 14.05 21.78 14.41 21.41L21.41 14.41C21.78 14.05 22 13.55 22 13C22 12.45 21.77 11.94 21.41 11.58Z" fill="#F21F2B"></path>
+            <circle cx="7" cy="7" r="1.5" fill="#FFFFFF"></circle>
+          </svg>
+          <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Coupiefy</span>
+        </a>
+        <button type="button" id="toggle-otp-state" class="font-label text-label-sm text-on-surface-muted hover:text-on-surface underline">
+          Preview Verified State
+        </button>
+      </div>
+
+      <!-- OTP Entry State -->
+      <div id="otp-entry-view" class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-1">
+          <h1 class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">Verify your email</h1>
+          <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+            Enter the 6-digit verification code sent to <span class="font-label text-label-md text-on-surface">a***v@gmail.com</span>.
+          </p>
+        </div>
+
+        <form id="otp-form" class="flex flex-col gap-gutter-lg">
+          <!-- Six-Digit OTP Input Boxes -->
+          <div class="grid grid-cols-6 gap-gutter-sm" role="group" aria-label="Six-digit verification code">
+            <input type="text" inputmode="numeric" maxlength="1" value="4" aria-label="Digit 1" class="otp-box w-full h-14 text-center rounded-DEFAULT bg-surface border border-border font-code text-headline-sm text-on-surface focus:border-primary focus:ring-0">
+            <input type="text" inputmode="numeric" maxlength="1" value="8" aria-label="Digit 2" class="otp-box w-full h-14 text-center rounded-DEFAULT bg-surface border border-border font-code text-headline-sm text-on-surface focus:border-primary focus:ring-0">
+            <input type="text" inputmode="numeric" maxlength="1" value="2" aria-label="Digit 3" class="otp-box w-full h-14 text-center rounded-DEFAULT bg-surface border border-border font-code text-headline-sm text-on-surface focus:border-primary focus:ring-0">
+            <input type="text" inputmode="numeric" maxlength="1" value aria-label="Digit 4" class="otp-box w-full h-14 text-center rounded-DEFAULT bg-surface border border-border font-code text-headline-sm text-on-surface focus:border-primary focus:ring-0">
+            <input type="text" inputmode="numeric" maxlength="1" value aria-label="Digit 5" class="otp-box w-full h-14 text-center rounded-DEFAULT bg-surface border border-border font-code text-headline-sm text-on-surface focus:border-primary focus:ring-0">
+            <input type="text" inputmode="numeric" maxlength="1" value aria-label="Digit 6" class="otp-box w-full h-14 text-center rounded-DEFAULT bg-surface border border-border font-code text-headline-sm text-on-surface focus:border-primary focus:ring-0">
+          </div>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full rounded-full bg-primary text-on-primary py-3 font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+            <span data-design-text-token="label-lg">Verify Account</span>
+          </button>
+        </form>
+
+        <!-- Resend Timer & Change Email -->
+        <div class="flex items-center justify-between pt-gutter-sm border-t border-border">
+          <div class="flex items-center gap-1.5 font-body text-body-sm text-on-surface-muted">
+            <span>Resend OTP in</span>
+            <span class="font-code text-label-md text-on-surface tabular-nums">00:42</span>
+          </div>
+          <a href="#change-email" class="font-label text-label-sm text-accent-text hover:underline" data-design-text-token="label-sm">
+            Change email
+          </a>
+        </div>
+      </div>
+
+      <!-- Successful Verification State -->
+      <div id="otp-success-view" class="hidden flex flex-col items-center text-center gap-gutter-md py-gutter-sm">
+        <div class="w-14 h-14 rounded-full bg-verified-bg text-verified-text flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+        </div>
+        <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Email Verified</h2>
+        <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+          Your Coupiefy account is now active. Start discovering verified coupons and exclusive deals.
+        </p>
+        <a href="#home" class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary py-3 font-label text-label-lg hover:opacity-90">
+          <span>Continue to Coupiefy</span>
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+
+    </div>
+
+    <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+      © 2026 Coupiefy · Save More. Shop Better.
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      var boxes = Array.from(document.querySelectorAll('.otp-box'));
+      boxes.forEach(function (box, idx) {
+        box.addEventListener('input', function () {
+          if (box.value.length === 1 && idx < boxes.length - 1) {
+            boxes[idx + 1].focus();
+          }
+        });
+        box.addEventListener('keydown', function (e) {
+          if (e.key === 'Backspace' && !box.value && idx > 0) {
+            boxes[idx - 1].focus();
+          }
+        });
+      });
+
+      var form = document.getElementById('otp-form');
+      var entryView = document.getElementById('otp-entry-view');
+      var sucView = document.getElementById('otp-success-view');
+      var toggleBtn = document.getElementById('toggle-otp-state');
+
+      function showVerified() {
+        entryView.classList.add('hidden');
+        sucView.classList.remove('hidden');
+        if (toggleBtn) toggleBtn.textContent = 'Back to OTP';
+      }
+
+      function showEntry() {
+        sucView.classList.add('hidden');
+        entryView.classList.remove('hidden');
+        if (toggleBtn) toggleBtn.textContent = 'Preview Verified State';
+      }
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          showVerified();
+        });
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          if (sucView.classList.contains('hidden')) showVerified();
+          else showEntry();
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

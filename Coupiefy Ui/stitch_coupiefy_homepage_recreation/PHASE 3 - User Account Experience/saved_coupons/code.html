@@ -1,0 +1,306 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Saved Coupons — Coupiefy</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#F21F2B',
+        'accent-text': '#D91420',
+        'accent-tint': '#FFEDEB',
+        'primary': '#111111',
+        'on-primary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-secondary': '#F5F5F5',
+        'on-surface-muted': '#666666',
+        'surface-dark': '#080808',
+        'on-surface-dark': '#FFFFFF',
+        'on-surface-dark-muted': '#A3A3A3',
+        'border': '#EAEAEA',
+        'border-dark': '#262626',
+        'verified-bg': '#DCFCE7',
+        'verified-text': '#15803D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'code': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '70px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '800' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'code-md': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Red+Hat+Mono:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Global Coupiefy Header -->
+  <div class="w-full max-w-[1240px] mx-auto px-gutter-lg pt-gutter-lg">
+    <header class="bg-surface-dark text-on-surface-dark rounded-full px-gutter-lg py-3 flex items-center justify-between gap-gutter-md">
+      <a href="#top" class="flex items-center gap-2.5 shrink-0">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21.41 11.58L12.41 2.58C12.05 2.22 11.55 2 11 2H4C2.9 2 2 2.9 2 4V11C2 11.55 2.22 12.05 2.59 12.42L11.59 21.42C11.95 21.78 12.45 22 13 22C13.55 22 14.05 21.78 14.41 21.41L21.41 14.41C21.78 14.05 22 13.55 22 13C22 12.45 21.77 11.94 21.41 11.58Z" fill="#F21F2B"></path><circle cx="7" cy="7" r="1.5" fill="#FFFFFF"></circle></svg>
+        <span class="font-headline text-title-lg text-on-surface-dark">Coupiefy</span>
+      </a>
+      <nav aria-label="Primary navigation" class="flex items-center gap-gutter-xl">
+        <a href="#top" class="font-label text-label-lg text-on-surface-dark-muted hover:text-on-surface-dark">Home</a>
+        <a href="#top" class="font-label text-label-lg text-on-surface-dark-muted hover:text-on-surface-dark">Coupons</a>
+        <a href="#top" class="font-label text-label-lg text-on-surface-dark-muted hover:text-on-surface-dark">Deals</a>
+        <a href="#top" class="font-label text-label-lg text-on-surface-dark-muted hover:text-on-surface-dark">Stores</a>
+        <a href="#top" class="font-label text-label-lg text-on-surface-dark-muted hover:text-on-surface-dark">Categories</a>
+        <a href="#footer" class="font-label text-label-lg text-on-surface-dark-muted hover:text-on-surface-dark">About</a>
+      </nav>
+      <div class="flex items-center gap-gutter-md">
+        <button type="button" aria-label="Search" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-on-surface-dark hover:bg-border-dark"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span></button>
+        <a href="#top" class="inline-flex items-center gap-2 rounded-full bg-surface text-on-surface pl-1.5 pr-3.5 py-1 font-label text-label-md">
+          <span class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-sm">AM</span>
+          <span>Aarav Mehta</span>
+        </a>
+      </div>
+    </header>
+  </div>
+
+  <main id="top" class="w-full max-w-[1240px] mx-auto px-gutter-lg py-gutter-xl pb-section">
+    <div class="grid grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Consistent Account Sidebar -->
+      <aside aria-label="Account navigation" class="col-span-3 rounded-md bg-surface border border-border p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm pb-gutter-md border-b border-border">
+          <span class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-title-md">AM</span>
+          <div class="min-w-0">
+            <p class="font-title text-title-md text-on-surface truncate">Aarav Mehta</p>
+            <p class="font-body text-body-sm text-on-surface-muted truncate">aarav.mehta@gmail.com</p>
+          </div>
+        </div>
+        <nav class="flex flex-col gap-1.5">
+          <a href="#dashboard" class="inline-flex items-center gap-3 rounded-full px-4 py-2.5 font-label text-label-md text-on-surface-muted hover:bg-surface-secondary hover:text-on-surface"><span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span><span>Dashboard</span></a>
+          <a href="#profile" class="inline-flex items-center gap-3 rounded-full px-4 py-2.5 font-label text-label-md text-on-surface-muted hover:bg-surface-secondary hover:text-on-surface"><span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span><span>My Profile</span></a>
+          <a href="#top" class="inline-flex items-center gap-3 rounded-full bg-primary text-on-primary px-4 py-2.5 font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">bookmark</span><span>Saved Coupons</span></a>
+          <a href="#activity" class="inline-flex items-center gap-3 rounded-full px-4 py-2.5 font-label text-label-md text-on-surface-muted hover:bg-surface-secondary hover:text-on-surface"><span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span><span>My Activity</span></a>
+        </nav>
+        <div class="pt-gutter-md border-t border-border">
+          <a href="#signout" class="inline-flex items-center gap-3 rounded-full px-4 py-2 font-label text-label-md text-accent-text hover:bg-accent-tint w-full"><span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span><span>Sign Out</span></a>
+        </div>
+      </aside>
+
+      <!-- Saved Coupons Content -->
+      <div class="col-span-9 flex flex-col gap-gutter-lg">
+
+        <div class="flex items-end justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-display text-headline-lg text-on-surface">My Saved Coupons</h1>
+            <p class="font-body text-body-md text-on-surface-muted tabular-nums mt-1">14 saved coupons ready to redeem</p>
+          </div>
+          <button type="button" id="toggle-empty-wishlist" class="font-label text-label-sm text-on-surface-muted hover:text-on-surface underline">Preview Empty State</button>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="flex items-center justify-between gap-gutter-md pb-gutter-sm border-b border-border">
+          <div class="flex items-center gap-gutter-sm flex-1 max-w-sm rounded-full bg-surface border border-border px-3.5 py-1.5">
+            <span class="material-symbols-outlined text-on-surface-muted text-title-md" aria-hidden="true">search</span>
+            <input type="search" aria-label="Search saved coupons" placeholder="Search saved coupons..." class="w-full bg-transparent border-0 focus:ring-0 font-body text-body-sm text-on-surface py-1">
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <select aria-label="Filter by category" class="rounded-full bg-surface border border-border px-4 py-2 pr-8 font-label text-label-sm text-on-surface">
+              <option>All Categories</option>
+              <option>Fashion</option>
+              <option>Electronics</option>
+              <option>Beauty</option>
+            </select>
+            <select aria-label="Filter by type" class="rounded-full bg-surface border border-border px-4 py-2 pr-8 font-label text-label-sm text-on-surface">
+              <option>All Types</option>
+              <option>Promo Code</option>
+              <option>Deal</option>
+            </select>
+            <select aria-label="Sort saved coupons" class="rounded-full bg-surface border border-border px-4 py-2 pr-8 font-label text-label-sm text-on-surface">
+              <option>Recently Saved</option>
+              <option>Highest Discount</option>
+              <option>Expiring Soon</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Populated 3-Column Grid -->
+        <div id="wishlist-populated" class="flex flex-col gap-gutter-lg">
+          <div class="grid grid-cols-3 gap-gutter-md items-stretch">
+            <article class="h-full rounded-md bg-surface border border-border p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <header class="flex items-center justify-between"><span class="font-title text-title-md">Nike</span><button type="button" aria-label="Remove Nike coupon" class="text-on-surface-muted hover:text-accent-text"><span class="material-symbols-outlined text-title-md" aria-hidden="true">bookmark_remove</span></button></header>
+                <span class="inline-block w-fit rounded-full bg-accent-tint text-accent-text px-3 py-0.5 font-label text-label-sm tabular-nums">30% OFF</span>
+                <h3 class="font-title text-title-md text-on-surface">Running &amp; Training Gear</h3>
+                <p class="font-body text-body-sm text-on-surface-muted">Promo Code · Exp. Dec 31</p>
+              </div>
+              <button type="button" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-4 py-2.5 font-label text-label-md w-full">Get Code <span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_forward</span></button>
+            </article>
+
+            <article class="h-full rounded-md bg-surface border border-border p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <header class="flex items-center justify-between"><span class="font-title text-title-md">Amazon</span><button type="button" aria-label="Remove Amazon coupon" class="text-on-surface-muted hover:text-accent-text"><span class="material-symbols-outlined text-title-md" aria-hidden="true">bookmark_remove</span></button></header>
+                <span class="inline-block w-fit rounded-full bg-accent-tint text-accent-text px-3 py-0.5 font-label text-label-sm tabular-nums">70% OFF</span>
+                <h3 class="font-title text-title-md text-on-surface">Wireless Headphones</h3>
+                <p class="font-body text-body-sm text-on-surface-muted">Deal · Ends in 3 days</p>
+              </div>
+              <button type="button" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-4 py-2.5 font-label text-label-md w-full">Get Deal <span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_forward</span></button>
+            </article>
+
+            <article class="h-full rounded-md bg-surface border border-border p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <header class="flex items-center justify-between"><span class="font-title text-title-md">Myntra</span><button type="button" aria-label="Remove Myntra coupon" class="text-on-surface-muted hover:text-accent-text"><span class="material-symbols-outlined text-title-md" aria-hidden="true">bookmark_remove</span></button></header>
+                <span class="inline-block w-fit rounded-full bg-accent-tint text-accent-text px-3 py-0.5 font-label text-label-sm tabular-nums">50% OFF</span>
+                <h3 class="font-title text-title-md text-on-surface">Winter Hoodies</h3>
+                <p class="font-body text-body-sm text-on-surface-muted">Promo Code · Exp. Dec 28</p>
+              </div>
+              <button type="button" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-4 py-2.5 font-label text-label-md w-full">Get Code <span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_forward</span></button>
+            </article>
+
+            <article class="h-full rounded-md bg-surface border border-border p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <header class="flex items-center justify-between"><span class="font-title text-title-md">Samsung</span><button type="button" aria-label="Remove Samsung coupon" class="text-on-surface-muted hover:text-accent-text"><span class="material-symbols-outlined text-title-md" aria-hidden="true">bookmark_remove</span></button></header>
+                <span class="inline-block w-fit rounded-full bg-accent-tint text-accent-text px-3 py-0.5 font-label text-label-sm tabular-nums">25% OFF</span>
+                <h3 class="font-title text-title-md text-on-surface">Galaxy S-Series Offer</h3>
+                <p class="font-body text-body-sm text-on-surface-muted">Automatic · Exp. Jan 05</p>
+              </div>
+              <button type="button" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-4 py-2.5 font-label text-label-md w-full">Get Deal <span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_forward</span></button>
+            </article>
+
+            <article class="h-full rounded-md bg-surface border border-border p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <header class="flex items-center justify-between"><span class="font-title text-title-md">Nykaa</span><button type="button" aria-label="Remove Nykaa coupon" class="text-on-surface-muted hover:text-accent-text"><span class="material-symbols-outlined text-title-md" aria-hidden="true">bookmark_remove</span></button></header>
+                <span class="inline-block w-fit rounded-full bg-accent-tint text-accent-text px-3 py-0.5 font-label text-label-sm tabular-nums">35% OFF</span>
+                <h3 class="font-title text-title-md text-on-surface">Skincare Essentials</h3>
+                <p class="font-body text-body-sm text-on-surface-muted">Promo Code · Exp. Dec 24</p>
+              </div>
+              <button type="button" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-4 py-2.5 font-label text-label-md w-full">Get Code <span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_forward</span></button>
+            </article>
+
+            <article class="h-full rounded-md bg-surface border border-border p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <header class="flex items-center justify-between"><span class="font-title text-title-md">Adidas</span><button type="button" aria-label="Remove Adidas coupon" class="text-on-surface-muted hover:text-accent-text"><span class="material-symbols-outlined text-title-md" aria-hidden="true">bookmark_remove</span></button></header>
+                <span class="inline-block w-fit rounded-full bg-accent-tint text-accent-text px-3 py-0.5 font-label text-label-sm tabular-nums">40% OFF</span>
+                <h3 class="font-title text-title-md text-on-surface">Originals Footwear</h3>
+                <p class="font-body text-body-sm text-on-surface-muted">Promo Code · Exp. Jan 15</p>
+              </div>
+              <button type="button" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-4 py-2.5 font-label text-label-md w-full">Get Code <span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_forward</span></button>
+            </article>
+          </div>
+
+          <!-- Pagination -->
+          <nav aria-label="Pagination" class="pt-gutter-md flex items-center justify-between border-t border-border">
+            <button type="button" class="inline-flex items-center gap-1.5 rounded-full bg-surface border border-border px-4 py-2 font-label text-label-md text-on-surface-muted">Previous</button>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" aria-current="page" class="w-9 h-9 rounded-full bg-primary text-on-primary font-label text-label-md">1</button>
+              <button type="button" class="w-9 h-9 rounded-full bg-surface border border-border text-on-surface font-label text-label-md">2</button>
+            </div>
+            <button type="button" class="inline-flex items-center gap-1.5 rounded-full bg-surface border border-border px-4 py-2 font-label text-label-md text-on-surface">Next</button>
+          </nav>
+        </div>
+
+        <!-- Empty Wishlist State -->
+        <div id="wishlist-empty" class="hidden rounded-xl bg-surface-secondary border border-border p-section flex flex-col items-center text-center gap-gutter-md">
+          <div class="w-14 h-14 rounded-full bg-surface border border-border flex items-center justify-center text-on-surface-muted">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">bookmark_border</span>
+          </div>
+          <h2 class="font-headline text-headline-sm text-on-surface">No saved coupons yet</h2>
+          <p class="font-body text-body-md text-on-surface-muted max-w-md">Bookmark your favourite promo codes and deals while browsing to keep them handy at checkout.</p>
+          <a href="#explore" class="rounded-full bg-primary text-on-primary px-6 py-2.5 font-label text-label-md">Explore Coupons</a>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Global Dark Footer -->
+  <footer id="footer" class="bg-surface-dark text-on-surface-dark pt-section pb-gutter-lg">
+    <div class="w-full max-w-[1240px] mx-auto px-gutter-lg">
+      <div class="grid grid-cols-12 gap-gutter-xl pb-gutter-xl border-b border-border-dark">
+        <div class="col-span-3 flex flex-col gap-gutter-sm"><a href="#top" class="flex items-center gap-2.5"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21.41 11.58L12.41 2.58C12.05 2.22 11.55 2 11 2H4C2.9 2 2 2.9 2 4V11C2 11.55 2.22 12.05 2.59 12.42L11.59 21.42C11.95 21.78 12.45 22 13 22C13.55 22 14.05 21.78 14.41 21.41L21.41 14.41C21.78 14.05 22 13.55 22 13C22 12.45 21.77 11.94 21.41 11.58Z" fill="#F21F2B"></path><circle cx="7" cy="7" r="1.5" fill="#FFFFFF"></circle></svg><span class="font-headline text-title-lg text-on-surface-dark">Coupiefy</span></a><p class="font-body text-body-sm text-on-surface-dark-muted">Save More. Shop Better.</p></div>
+        <div class="col-span-2 flex flex-col gap-gutter-sm"><h3 class="font-title text-title-md text-on-surface-dark">Quick Links</h3><ul class="flex flex-col gap-2 font-body text-body-sm text-on-surface-dark-muted"><li><a href="#top">Home</a></li><li><a href="#top">Coupons</a></li><li><a href="#top">Deals</a></li><li><a href="#top">Stores</a></li></ul></div>
+        <div class="col-span-2 flex flex-col gap-gutter-sm"><h3 class="font-title text-title-md text-on-surface-dark">Support</h3><ul class="flex flex-col gap-2 font-body text-body-sm text-on-surface-dark-muted"><li><a href="#footer">Help Center</a></li><li><a href="#footer">Contact Us</a></li><li><a href="#footer">FAQs</a></li><li><a href="#footer">Terms &amp; Conditions</a></li></ul></div>
+        <div class="col-span-2 flex flex-col gap-gutter-sm"><h3 class="font-title text-title-md text-on-surface-dark">Follow Us</h3><p class="font-body text-body-sm text-on-surface-dark-muted">X · Instagram · YouTube</p></div>
+        <div class="col-span-3 flex flex-col gap-gutter-sm"><h3 class="font-title text-title-md text-on-surface-dark">Stay Updated</h3><p class="font-body text-body-sm text-on-surface-dark-muted">Get the latest deals and coupons straight to your inbox.</p><form class="flex items-center rounded-full bg-surface p-1 mt-1"><input type="email" aria-label="Enter your email" placeholder="Enter your email" class="flex-1 min-w-0 bg-transparent border-0 focus:ring-0 font-body text-body-sm text-on-surface px-3 py-1.5"><button type="submit" aria-label="Subscribe" class="shrink-0 w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-label-lg" aria-hidden="true">arrow_forward</span></button></form></div>
+      </div>
+      <div class="pt-gutter-lg flex items-center justify-between font-body text-body-sm text-on-surface-dark-muted"><p>© 2026 Coupiefy. All rights reserved.</p><p>Made with <span class="text-accent">♥</span> in India</p></div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('toggle-empty-wishlist');
+      var pop = document.getElementById('wishlist-populated');
+      var emp = document.getElementById('wishlist-empty');
+      if (btn && pop && emp) {
+        btn.addEventListener('click', function () {
+          var isEmp = !emp.classList.contains('hidden');
+          emp.classList.toggle('hidden', isEmp);
+          pop.classList.toggle('hidden', !isEmp);
+          btn.textContent = isEmp ? 'Preview Empty State' : 'Show Saved Coupons';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Coupons — Coupiefy Merchant</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#F21F2B',
+        'accent-text': '#D91420',
+        'accent-tint': '#FFEDEB',
+        'primary': '#111111',
+        'on-primary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-secondary': '#F5F5F5',
+        'on-surface-muted': '#666666',
+        'surface-dark': '#080808',
+        'on-surface-dark': '#FFFFFF',
+        'on-surface-dark-muted': '#A3A3A3',
+        'border': '#EAEAEA',
+        'border-dark': '#262626',
+        'verified-bg': '#DCFCE7',
+        'verified-text': '#15803D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'code': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '70px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '800' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'code-md': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Red+Hat+Mono:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface-secondary text-on-surface font-body antialiased min-h-[1024px] overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="flex min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Merchant Sidebar -->
+    <aside aria-label="Merchant navigation" class="w-64 shrink-0 bg-surface-dark text-on-surface-dark min-h-[1024px] p-gutter-lg flex flex-col justify-between border-r border-border-dark" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <a href="#top" class="flex items-center gap-2.5">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M21.41 11.58L12.41 2.58C12.05 2.22 11.55 2 11 2H4C2.9 2 2 2.9 2 4V11C2 11.55 2.22 12.05 2.59 12.42L11.59 21.42C11.95 21.78 12.45 22 13 22C13.55 22 14.05 21.78 14.41 21.41L21.41 14.41C21.78 14.05 22 13.55 22 13C22 12.45 21.77 11.94 21.41 11.58Z" fill="#F21F2B"></path>
+            <circle cx="7" cy="7" r="1.5" fill="#FFFFFF"></circle>
+          </svg>
+          <span class="font-headline text-title-lg text-on-surface-dark">Coupiefy</span>
+          <span class="rounded-full bg-border-dark px-2 py-0.5 font-label text-label-sm text-on-surface-dark-muted">Merchant</span>
+        </a>
+
+        <div class="rounded-md bg-border-dark/60 p-gutter-md flex items-center gap-3">
+          <span class="w-10 h-10 rounded-full bg-accent-text text-on-primary flex items-center justify-center font-headline text-title-md shrink-0">UT</span>
+          <div class="min-w-0">
+            <p class="font-title text-title-md text-on-surface-dark truncate">UrbanThread</p>
+            <p class="font-body text-body-sm text-on-surface-dark-muted truncate">Verified Partner</p>
+          </div>
+        </div>
+
+        <nav class="flex flex-col gap-1.5">
+          <a href="#dashboard" class="inline-flex items-center gap-3 rounded-full px-4 py-2.5 font-label text-label-md text-on-surface-dark-muted hover:text-on-surface-dark">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="#top" class="inline-flex items-center gap-3 rounded-full bg-surface text-on-surface px-4 py-2.5 font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+            <span>Manage Coupons</span>
+          </a>
+          <a href="#analytics" class="inline-flex items-center gap-3 rounded-full px-4 py-2.5 font-label text-label-md text-on-surface-dark-muted hover:text-on-surface-dark">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+            <span>Analytics</span>
+          </a>
+          <a href="#profile" class="inline-flex items-center gap-3 rounded-full px-4 py-2.5 font-label text-label-md text-on-surface-dark-muted hover:text-on-surface-dark">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">store</span>
+            <span>Store Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-border-dark flex flex-col gap-2">
+        <a href="#signout" class="inline-flex items-center gap-3 rounded-full px-4 py-2 font-label text-label-md text-on-surface-dark-muted hover:text-on-surface-dark">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span>Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-16 bg-surface border-b border-border px-gutter-xl flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-3">
+          <span class="font-label text-label-md text-on-surface-muted">Merchant Portal</span>
+          <span class="text-border">/</span>
+          <span class="font-label text-label-md text-on-surface">Manage Coupons</span>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <a href="#create" class="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-4 py-2 font-label text-label-md">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">add</span>
+            <span>Create Coupon</span>
+          </a>
+          <button type="button" aria-label="Notifications" class="relative w-9 h-9 rounded-full border border-border flex items-center justify-center text-on-surface hover:border-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+            <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-accent"></span>
+          </button>
+          <div class="inline-flex items-center gap-2 rounded-full bg-surface-secondary px-3 py-1.5">
+            <span class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-sm">PN</span>
+            <span class="font-label text-label-md text-on-surface">Priya Nair</span>
+          </div>
+        </div>
+      </header>
+
+      <main id="top" class="p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between gap-gutter-lg">
+          <div>
+            <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Manage Coupons</h1>
+            <p class="font-body text-body-md text-on-surface-muted mt-1">Create, edit, pause, or review status across all UrbanThread offers.</p>
+          </div>
+          <button type="button" class="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-5 py-2.5 font-label text-label-lg shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span>Create New Coupon</span>
+          </button>
+        </div>
+
+        <!-- Summary Strip -->
+        <section class="grid grid-cols-4 gap-gutter-md">
+          <div class="rounded-md bg-surface border border-border p-gutter-md flex items-center justify-between">
+            <span class="font-body text-body-sm text-on-surface-muted">Total Offers</span>
+            <span class="font-headline text-title-lg text-on-surface tabular-nums">18</span>
+          </div>
+          <div class="rounded-md bg-surface border border-border p-gutter-md flex items-center justify-between">
+            <span class="font-body text-body-sm text-on-surface-muted">Active</span>
+            <span class="font-headline text-title-lg text-verified-text tabular-nums">12</span>
+          </div>
+          <div class="rounded-md bg-surface border border-border p-gutter-md flex items-center justify-between">
+            <span class="font-body text-body-sm text-on-surface-muted">Pending Review</span>
+            <span class="font-headline text-title-lg text-accent-text tabular-nums">2</span>
+          </div>
+          <div class="rounded-md bg-surface border border-border p-gutter-md flex items-center justify-between">
+            <span class="font-body text-body-sm text-on-surface-muted">Expired / Rejected</span>
+            <span class="font-headline text-title-lg text-on-surface-muted tabular-nums">4</span>
+          </div>
+        </section>
+
+        <!-- Tabs + Search & Filter Bar -->
+        <section class="rounded-md bg-surface border border-border shadow-sm overflow-hidden">
+          <div class="px-gutter-lg pt-gutter-md border-b border-border flex items-center justify-between gap-gutter-lg flex-wrap">
+            <div class="flex items-center gap-2 pb-gutter-md">
+              <button type="button" data-component-id="chip-filter-active" class="rounded-full bg-primary text-on-primary px-4 py-1.5 font-label text-label-md">All (18)</button>
+              <button type="button" data-component-id="chip-action" class="rounded-full bg-surface-secondary text-on-surface px-4 py-1.5 font-label text-label-md">Active (12)</button>
+              <button type="button" data-component-id="chip-action" class="rounded-full bg-surface-secondary text-on-surface px-4 py-1.5 font-label text-label-md">Pending (2)</button>
+              <button type="button" data-component-id="chip-action" class="rounded-full bg-surface-secondary text-on-surface px-4 py-1.5 font-label text-label-md">Expired (3)</button>
+              <button type="button" data-component-id="chip-action" class="rounded-full bg-surface-secondary text-on-surface px-4 py-1.5 font-label text-label-md">Rejected (1)</button>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm pb-gutter-md">
+              <div class="flex items-center rounded-full border border-border bg-surface px-3.5 py-1.5 gap-2 w-64">
+                <span class="material-symbols-outlined text-title-md text-on-surface-muted" aria-hidden="true">search</span>
+                <input type="search" aria-label="Search coupons" placeholder="Search title or code..." class="flex-1 min-w-0 bg-transparent border-0 p-0 focus:ring-0 font-body text-body-sm text-on-surface">
+              </div>
+              <select aria-label="Filter by discount type" class="rounded-full border border-border bg-surface px-4 py-1.5 font-label text-label-md text-on-surface focus:border-primary focus:ring-0">
+                <option>All Types</option>
+                <option>Percentage Off</option>
+                <option>Flat Discount</option>
+                <option>Free Shipping</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Coupon Management Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border bg-surface-secondary font-label text-label-sm text-on-surface-muted uppercase">
+                  <th class="py-3 px-gutter-lg">Coupon Title</th>
+                  <th class="py-3 px-gutter-md">Discount</th>
+                  <th class="py-3 px-gutter-md">Code</th>
+                  <th class="py-3 px-gutter-md">Status</th>
+                  <th class="py-3 px-gutter-md">Expiry Date</th>
+                  <th class="py-3 px-gutter-md">Performance</th>
+                  <th class="py-3 px-gutter-lg text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border font-body text-body-md">
+                <tr>
+                  <td class="py-3.5 px-gutter-lg"><p class="font-label text-label-md text-on-surface">Flat 30% OFF Winter Outerwear</p><p class="font-body text-body-sm text-on-surface-muted">Min spend ₹1,999</p></td>
+                  <td class="py-3.5 px-gutter-md font-label text-label-md text-on-surface tabular-nums">30% OFF</td>
+                  <td class="py-3.5 px-gutter-md"><span class="rounded-sm bg-surface-secondary px-2.5 py-1 font-code text-code-md text-on-surface">WINTER30</span></td>
+                  <td class="py-3.5 px-gutter-md"><span class="rounded-full bg-verified-bg text-verified-text px-2.5 py-0.5 font-label text-label-sm">Active</span></td>
+                  <td class="py-3.5 px-gutter-md text-body-sm text-on-surface-muted tabular-nums">Dec 31, 2026</td>
+                  <td class="py-3.5 px-gutter-md tabular-nums"><p class="font-label text-label-md text-on-surface">2,910 uses</p><p class="font-body text-body-sm text-on-surface-muted">24.5% CTR</p></td>
+                  <td class="py-3.5 px-gutter-lg text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" aria-label="Edit coupon" class="w-8 h-8 rounded-full hover:bg-surface-secondary inline-flex items-center justify-center text-on-surface"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
+                      <button type="button" aria-label="Pause coupon" class="w-8 h-8 rounded-full hover:bg-surface-secondary inline-flex items-center justify-center text-on-surface"><span class="material-symbols-outlined text-title-md" aria-hidden="true">pause_circle</span></button>
+                      <button type="button" aria-label="Delete coupon" class="w-8 h-8 rounded-full hover:bg-accent-tint inline-flex items-center justify-center text-accent-text"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-gutter-lg"><p class="font-label text-label-md text-on-surface">Extra ₹500 OFF Denim &amp; Shirts</p><p class="font-body text-body-sm text-on-surface-muted">Orders above ₹2,499</p></td>
+                  <td class="py-3.5 px-gutter-md font-label text-label-md text-on-surface tabular-nums">₹500 OFF</td>
+                  <td class="py-3.5 px-gutter-md"><span class="rounded-sm bg-surface-secondary px-2.5 py-1 font-code text-code-md text-on-surface">URBAN500</span></td>
+                  <td class="py-3.5 px-gutter-md"><span class="rounded-full bg-verified-bg text-verified-text px-2.5 py-0.5 font-label text-label-sm">Active</span></td>
+                  <td class="py-3.5 px-gutter-md text-body-sm text-on-surface-muted tabular-nums">Jan 15, 2027</td>
+                  <td class="py-3.5 px-gutter-md tabular-nums"><p class="font-label text-label-md text-on-surface">1,840 uses</p><p class="font-body text-body-sm text-on-surface-muted">19.2% CTR</p></td>
+                  <td class="py-3.5 px-gutter-lg text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" aria-label="Edit coupon" class="w-8 h-8 rounded-full hover:bg-surface-secondary inline-flex items-center justify-center text-on-surface"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
+                      <button type="button" aria-label="Pause coupon" class="w-8 h-8 rounded-full hover:bg-surface-secondary inline-flex items-center justify-center text-on-surface"><span class="material-symbols-outlined text-title-md" aria-hidden="true">pause_circle</span></button>
+                      <button type="button" aria-label="Delete coupon" class="w-8 h-8 rounded-full hover:bg-accent-tint inline-flex items-center justify-center text-accent-text"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-gutter-lg"><p class="font-label text-label-md text-on-surface">New Year Early Bird 25% OFF</p><p class="font-body text-body-sm text-on-surface-muted">Sitewide excluding sale</p></td>
+                  <td class="py-3.5 px-gutter-md font-label text-label-md text-on-surface tabular-nums">25% OFF</td>
+                  <td class="py-3.5 px-gutter-md"><span class="rounded-sm bg-surface-secondary px-2.5 py-1 font-code text-code-md text-on-surface">NEWYEAR25</span></td>
+                  <td class="py-3.5 px-gutter-md"><span class="rounded-full bg-accent-tint text-accent-text px-2.5 py-0.5 font-label text-label-sm">Pending</span></td>
+                  <td class="py-3.5 px-gutter-md text-body-sm text-on-surface-muted tabular-nums">Jan 10, 2027</td>
+                  <td class="py-3.5 px-gutter-md tabular-nums"><p class="font-label text-label-md text-on-surface-muted">—</p><p class="font-body text-body-sm text-on-surface-muted">Awaiting review</p></td>
+                  <td class="py-3.5 px-gutter-lg text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" aria-label="Edit coupon" class="w-8 h-8 rounded-full hover:bg-surface-secondary inline-flex items-center justify-center text-on-surface"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
+                      <button type="button" aria-label="Delete coupon" class="w-8 h-8 rounded-full hover:bg-accent-tint inline-flex items-center justify-center text-accent-text"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-gutter-lg"><p class="font-label text-label-md text-on-surface">Free Express Shipping</p><p class="font-body text-body-sm text-on-surface-muted">Orders above ₹999</p></td>
+                  <td class="py-3.5 px-gutter-md font-label text-label-md text-on-surface">Free Ship</td>
+                  <td class="py-3.5 px-gutter-md"><span class="rounded-sm bg-surface-secondary px-2.5 py-1 font-code text-code-md text-on-surface">FREESHIP999</span></td>
+                  <td class="py-3.5 px-gutter-md"><span class="rounded-full bg-verified-bg text-verified-text px-2.5 py-0.5 font-label text-label-sm">Active</span></td>
+                  <td class="py-3.5 px-gutter-md text-body-sm text-on-surface-muted tabular-nums">Dec 06, 2026</td>
+                  <td class="py-3.5 px-gutter-md tabular-nums"><p class="font-label text-label-md text-on-surface">1,205 uses</p><p class="font-body text-body-sm text-on-surface-muted">16.8% CTR</p></td>
+                  <td class="py-3.5 px-gutter-lg text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" aria-label="Edit coupon" class="w-8 h-8 rounded-full hover:bg-surface-secondary inline-flex items-center justify-center text-on-surface"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
+                      <button type="button" aria-label="Pause coupon" class="w-8 h-8 rounded-full hover:bg-surface-secondary inline-flex items-center justify-center text-on-surface"><span class="material-symbols-outlined text-title-md" aria-hidden="true">pause_circle</span></button>
+                      <button type="button" aria-label="Delete coupon" class="w-8 h-8 rounded-full hover:bg-accent-tint inline-flex items-center justify-center text-accent-text"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-gutter-lg"><p class="font-label text-label-md text-on-surface">Festive Flat 40% OFF</p><p class="font-body text-body-sm text-on-surface-muted">Ethnic &amp; festive edit</p></td>
+                  <td class="py-3.5 px-gutter-md font-label text-label-md text-on-surface tabular-nums">40% OFF</td>
+                  <td class="py-3.5 px-gutter-md"><span class="rounded-sm bg-surface-secondary px-2.5 py-1 font-code text-code-md text-on-surface">DIWALI40</span></td>
+                  <td class="py-3.5 px-gutter-md"><span class="rounded-full bg-surface-secondary text-on-surface-muted px-2.5 py-0.5 font-label text-label-sm">Expired</span></td>
+                  <td class="py-3.5 px-gutter-md text-body-sm text-on-surface-muted tabular-nums">Nov 15, 2026</td>
+                  <td class="py-3.5 px-gutter-md tabular-nums"><p class="font-label text-label-md text-on-surface">4,120 uses</p><p class="font-body text-body-sm text-on-surface-muted">28.1% CTR</p></td>
+                  <td class="py-3.5 px-gutter-lg text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" aria-label="Edit coupon" class="w-8 h-8 rounded-full hover:bg-surface-secondary inline-flex items-center justify-center text-on-surface"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
+                      <button type="button" aria-label="Delete coupon" class="w-8 h-8 rounded-full hover:bg-accent-tint inline-flex items-center justify-center text-accent-text"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="px-gutter-lg py-gutter-md border-t border-border flex items-center justify-between">
+            <p class="font-body text-body-sm text-on-surface-muted">Showing 1–5 of 18 coupons</p>
+            <div class="flex items-center gap-2">
+              <button type="button" class="rounded-full border border-border px-3.5 py-1.5 font-label text-label-sm text-on-surface-muted">Previous</button>
+              <button type="button" class="rounded-full bg-primary text-on-primary w-8 h-8 font-label text-label-sm">1</button>
+              <button type="button" class="rounded-full border border-border w-8 h-8 font-label text-label-sm text-on-surface">2</button>
+              <button type="button" class="rounded-full border border-border w-8 h-8 font-label text-label-sm text-on-surface">3</button>
+              <button type="button" class="rounded-full border border-border px-3.5 py-1.5 font-label text-label-sm text-on-surface">Next</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+
+</body></html>

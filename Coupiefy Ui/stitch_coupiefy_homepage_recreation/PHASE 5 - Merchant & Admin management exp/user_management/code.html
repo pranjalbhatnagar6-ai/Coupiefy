@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management — Coupiefy Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#F21F2B',
+        'accent-text': '#D91420',
+        'accent-tint': '#FFEDEB',
+        'primary': '#111111',
+        'on-primary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-secondary': '#F5F5F5',
+        'on-surface-muted': '#666666',
+        'surface-dark': '#080808',
+        'on-surface-dark': '#FFFFFF',
+        'on-surface-dark-muted': '#A3A3A3',
+        'border': '#EAEAEA',
+        'border-dark': '#262626',
+        'verified-bg': '#DCFCE7',
+        'verified-text': '#15803D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'code': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '70px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '800' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'code-md': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Red+Hat+Mono:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface-secondary text-on-surface font-body antialiased min-h-[1024px] overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="flex min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Admin Sidebar -->
+    <aside aria-label="Admin navigation" class="w-64 shrink-0 bg-surface-dark text-on-surface-dark min-h-[1024px] p-gutter-lg flex flex-col justify-between border-r border-border-dark" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <a href="#top" class="flex items-center gap-2.5">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M21.41 11.58L12.41 2.58C12.05 2.22 11.55 2 11 2H4C2.9 2 2 2.9 2 4V11C2 11.55 2.22 12.05 2.59 12.42L11.59 21.42C11.95 21.78 12.45 22 13 22C13.55 22 14.05 21.78 14.41 21.41L21.41 14.41C21.78 14.05 22 13.55 22 13C22 12.45 21.77 11.94 21.41 11.58Z" fill="#F21F2B"></path>
+            <circle cx="7" cy="7" r="1.5" fill="#FFFFFF"></circle>
+          </svg>
+          <span class="font-headline text-title-lg text-on-surface-dark">Coupiefy</span>
+          <span class="rounded-full bg-accent-text px-2 py-0.5 font-label text-label-sm text-on-primary">Admin</span>
+        </a>
+
+        <nav class="flex flex-col gap-1.5">
+          <a href="#dashboard" class="inline-flex items-center gap-3 rounded-full px-4 py-2.5 font-label text-label-md text-on-surface-dark-muted hover:text-on-surface-dark">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">space_dashboard</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="#moderation" class="inline-flex items-center justify-between rounded-full px-4 py-2.5 font-label text-label-md text-on-surface-dark-muted hover:text-on-surface-dark">
+            <span class="inline-flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+              <span>Coupon Moderation</span>
+            </span>
+            <span class="rounded-full bg-accent-text text-on-primary px-2 py-0.5 font-label text-label-sm tabular-nums">38</span>
+          </a>
+          <a href="#top" class="inline-flex items-center gap-3 rounded-full bg-surface text-on-surface px-4 py-2.5 font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span>User Management</span>
+          </a>
+          <a href="#brands" class="inline-flex items-center gap-3 rounded-full px-4 py-2.5 font-label text-label-md text-on-surface-dark-muted hover:text-on-surface-dark">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">category</span>
+            <span>Brands &amp; Categories</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-border-dark flex flex-col gap-2">
+        <a href="#signout" class="inline-flex items-center gap-3 rounded-full px-4 py-2 font-label text-label-md text-on-surface-dark-muted hover:text-on-surface-dark">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span>Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Console -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-16 bg-surface border-b border-border px-gutter-xl flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center rounded-full border border-border bg-surface-secondary px-4 py-1.5 gap-2 w-80">
+          <span class="material-symbols-outlined text-title-md text-on-surface-muted" aria-hidden="true">search</span>
+          <input type="search" aria-label="Search platform" placeholder="Search coupons, users, or brands..." class="flex-1 min-w-0 bg-transparent border-0 p-0 focus:ring-0 font-body text-body-sm text-on-surface">
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" aria-label="Admin notifications" class="relative w-9 h-9 rounded-full border border-border flex items-center justify-center text-on-surface hover:border-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+            <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-accent"></span>
+          </button>
+          <div class="inline-flex items-center gap-2 rounded-full bg-surface-secondary px-3 py-1.5">
+            <span class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-sm">RK</span>
+            <span class="font-label text-label-md text-on-surface">Rohan Kapoor</span>
+            <span class="material-symbols-outlined text-title-md text-on-surface-muted" aria-hidden="true">expand_more</span>
+          </div>
+        </div>
+      </header>
+
+      <main id="top" class="p-gutter-xl flex flex-col gap-gutter-lg">
+        <div>
+          <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">User Management</h1>
+          <p class="font-body text-body-md text-on-surface-muted mt-1">Manage registered shoppers, review account activity, and moderate access.</p>
+        </div>
+
+        <!-- User Statistics -->
+        <section class="grid grid-cols-4 gap-gutter-md">
+          <div class="rounded-md bg-surface border border-border p-gutter-md flex items-center justify-between">
+            <span class="font-body text-body-sm text-on-surface-muted">Total Users</span>
+            <span class="font-headline text-title-lg text-on-surface tabular-nums">184,210</span>
+          </div>
+          <div class="rounded-md bg-surface border border-border p-gutter-md flex items-center justify-between">
+            <span class="font-body text-body-sm text-on-surface-muted">Active (30d)</span>
+            <span class="font-headline text-title-lg text-verified-text tabular-nums">92,480</span>
+          </div>
+          <div class="rounded-md bg-surface border border-border p-gutter-md flex items-center justify-between">
+            <span class="font-body text-body-sm text-on-surface-muted">New This Week</span>
+            <span class="font-headline text-title-lg text-on-surface tabular-nums">1,940</span>
+          </div>
+          <div class="rounded-md bg-surface border border-border p-gutter-md flex items-center justify-between">
+            <span class="font-body text-body-sm text-on-surface-muted">Suspended</span>
+            <span class="font-headline text-title-lg text-accent-text tabular-nums">124</span>
+          </div>
+        </section>
+
+        <!-- Split View: Users Table (8 cols) + User Detail View (4 cols) -->
+        <section class="grid grid-cols-12 gap-gutter-lg items-start">
+          <div class="col-span-8 rounded-md bg-surface border border-border shadow-sm overflow-hidden flex flex-col">
+            <div class="p-gutter-md border-b border-border flex items-center justify-between gap-gutter-md flex-wrap">
+              <div class="flex items-center rounded-full border border-border bg-surface px-3.5 py-1.5 gap-2 w-64">
+                <span class="material-symbols-outlined text-title-md text-on-surface-muted" aria-hidden="true">search</span>
+                <input type="search" aria-label="Search users" placeholder="Search name or email..." class="flex-1 min-w-0 bg-transparent border-0 p-0 focus:ring-0 font-body text-body-sm text-on-surface">
+              </div>
+              <div class="flex items-center gap-2">
+                <select aria-label="Filter by status" class="rounded-full border border-border bg-surface px-3.5 py-1.5 font-label text-label-sm text-on-surface focus:border-primary focus:ring-0">
+                  <option>All Statuses</option>
+                  <option>Active</option>
+                  <option>Suspended</option>
+                </select>
+                <select aria-label="Filter by registration date" class="rounded-full border border-border bg-surface px-3.5 py-1.5 font-label text-label-sm text-on-surface focus:border-primary focus:ring-0">
+                  <option>Any Date</option>
+                  <option>Last 7 Days</option>
+                  <option>Last 30 Days</option>
+                </select>
+              </div>
+            </div>
+
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border bg-surface-secondary font-label text-label-sm text-on-surface-muted uppercase">
+                  <th class="py-3 px-gutter-lg">User</th>
+                  <th class="py-3 px-gutter-md">Registered</th>
+                  <th class="py-3 px-gutter-md">Status</th>
+                  <th class="py-3 px-gutter-md">Activity</th>
+                  <th class="py-3 px-gutter-lg text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border font-body text-body-sm">
+                <tr class="bg-surface-secondary/60">
+                  <td class="py-3.5 px-gutter-lg">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-sm shrink-0">AM</span>
+                      <div><p class="font-label text-label-md text-on-surface">Aarav Mehta</p><p class="text-on-surface-muted">aarav.mehta@gmail.com</p></div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-gutter-md tabular-nums text-on-surface-muted">Aug 14, 2026</td>
+                  <td class="py-3.5 px-gutter-md"><span class="rounded-full bg-verified-bg text-verified-text px-2.5 py-0.5 font-label text-label-sm">Active</span></td>
+                  <td class="py-3.5 px-gutter-md tabular-nums">28 uses · 14 saved</td>
+                  <td class="py-3.5 px-gutter-lg text-right"><button type="button" class="rounded-full border border-border px-3 py-1 font-label text-label-sm text-on-surface">View</button></td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-gutter-lg">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-8 h-8 rounded-full bg-surface-secondary text-on-surface flex items-center justify-center font-label text-label-sm shrink-0">SK</span>
+                      <div><p class="font-label text-label-md text-on-surface">Sneha Kulkarni</p><p class="text-on-surface-muted">sneha.k@outlook.com</p></div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-gutter-md tabular-nums text-on-surface-muted">Oct 02, 2026</td>
+                  <td class="py-3.5 px-gutter-md"><span class="rounded-full bg-verified-bg text-verified-text px-2.5 py-0.5 font-label text-label-sm">Active</span></td>
+                  <td class="py-3.5 px-gutter-md tabular-nums">12 uses · 6 saved</td>
+                  <td class="py-3.5 px-gutter-lg text-right"><button type="button" class="rounded-full border border-border px-3 py-1 font-label text-label-sm text-on-surface">View</button></td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-gutter-lg">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-8 h-8 rounded-full bg-accent-tint text-accent-text flex items-center justify-center font-label text-label-sm shrink-0">VR</span>
+                      <div><p class="font-label text-label-md text-on-surface">Vikram Rao</p><p class="text-on-surface-muted">vikram.rao91@yahoo.in</p></div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-gutter-md tabular-nums text-on-surface-muted">Nov 19, 2026</td>
+                  <td class="py-3.5 px-gutter-md"><span class="rounded-full bg-accent-tint text-accent-text px-2.5 py-0.5 font-label text-label-sm">Suspended</span></td>
+                  <td class="py-3.5 px-gutter-md tabular-nums">2 spam reports</td>
+                  <td class="py-3.5 px-gutter-lg text-right"><button type="button" class="rounded-full border border-border px-3 py-1 font-label text-label-sm text-on-surface">Activate</button></td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-gutter-lg">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-8 h-8 rounded-full bg-surface-secondary text-on-surface flex items-center justify-center font-label text-label-sm shrink-0">NJ</span>
+                      <div><p class="font-label text-label-md text-on-surface">Neha Joshi</p><p class="text-on-surface-muted">neha.joshi@icloud.com</p></div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-gutter-md tabular-nums text-on-surface-muted">Nov 28, 2026</td>
+                  <td class="py-3.5 px-gutter-md"><span class="rounded-full bg-verified-bg text-verified-text px-2.5 py-0.5 font-label text-label-sm">Active</span></td>
+                  <td class="py-3.5 px-gutter-md tabular-nums">5 uses · 9 saved</td>
+                  <td class="py-3.5 px-gutter-lg text-right"><button type="button" class="rounded-full border border-border px-3 py-1 font-label text-label-sm text-on-surface">View</button></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Pagination -->
+            <div class="px-gutter-lg py-gutter-md border-t border-border flex items-center justify-between">
+              <p class="font-body text-body-sm text-on-surface-muted">Showing 1–4 of 184,210 users</p>
+              <div class="flex items-center gap-2">
+                <button type="button" class="rounded-full border border-border px-3 py-1 font-label text-label-sm text-on-surface-muted">Prev</button>
+                <button type="button" class="rounded-full bg-primary text-on-primary w-7 h-7 font-label text-label-sm">1</button>
+                <button type="button" class="rounded-full border border-border w-7 h-7 font-label text-label-sm text-on-surface">2</button>
+                <button type="button" class="rounded-full border border-border px-3 py-1 font-label text-label-sm text-on-surface">Next</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Detail View -->
+          <aside class="col-span-4 rounded-md bg-surface border border-border p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-3 pb-gutter-md border-b border-border">
+              <span class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-title-lg">AM</span>
+              <div>
+                <h2 class="font-title text-title-lg text-on-surface">Aarav Mehta</h2>
+                <p class="font-body text-body-sm text-on-surface-muted">aarav.mehta@gmail.com</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <div class="rounded-DEFAULT bg-surface-secondary p-3">
+                <span class="font-label text-label-sm text-on-surface-muted">Status</span>
+                <p class="font-label text-label-md text-verified-text mt-0.5">Active · Verified</p>
+              </div>
+              <div class="rounded-DEFAULT bg-surface-secondary p-3">
+                <span class="font-label text-label-sm text-on-surface-muted">Joined</span>
+                <p class="font-label text-label-md text-on-surface mt-0.5 tabular-nums">Aug 14, 2026</p>
+              </div>
+              <div class="rounded-DEFAULT bg-surface-secondary p-3">
+                <span class="font-label text-label-sm text-on-surface-muted">Coupons Used</span>
+                <p class="font-label text-label-md text-on-surface mt-0.5 tabular-nums">28</p>
+              </div>
+              <div class="rounded-DEFAULT bg-surface-secondary p-3">
+                <span class="font-label text-label-sm text-on-surface-muted">Saved Offers</span>
+                <p class="font-label text-label-md text-on-surface mt-0.5 tabular-nums">14</p>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-2 pt-2">
+              <button type="button" class="w-full rounded-full bg-primary text-on-primary px-4 py-2.5 font-label text-label-md">View Full Profile</button>
+              <button type="button" class="w-full rounded-full bg-accent-tint text-accent-text px-4 py-2.5 font-label text-label-md">Suspend Account</button>
+            </div>
+          </aside>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+
+</body></html>

@@ -1,0 +1,469 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Electronics Coupons &amp; Deals — Coupiefy</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#F21F2B',
+        'accent-text': '#D91420',
+        'accent-tint': '#FFEDEB',
+        'primary': '#111111',
+        'on-primary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-secondary': '#F5F5F5',
+        'on-surface-muted': '#666666',
+        'surface-dark': '#080808',
+        'on-surface-dark': '#FFFFFF',
+        'on-surface-dark-muted': '#A3A3A3',
+        'border': '#EAEAEA',
+        'border-dark': '#262626',
+        'verified-bg': '#DCFCE7',
+        'verified-text': '#15803D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'code': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '70px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '800' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'code-md': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Red+Hat+Mono:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Pill Navigation Header -->
+  <div class="w-full max-w-[1240px] mx-auto px-gutter-lg pt-gutter-lg">
+    <header class="bg-surface-dark text-on-surface-dark rounded-full px-gutter-lg py-3 flex items-center justify-between gap-gutter-md relative z-30">
+      <a href="#top" class="flex items-center gap-2.5 shrink-0">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M21.41 11.58L12.41 2.58C12.05 2.22 11.55 2 11 2H4C2.9 2 2 2.9 2 4V11C2 11.55 2.22 12.05 2.59 12.42L11.59 21.42C11.95 21.78 12.45 22 13 22C13.55 22 14.05 21.78 14.41 21.41L21.41 14.41C21.78 14.05 22 13.55 22 13C22 12.45 21.77 11.94 21.41 11.58Z" fill="#F21F2B"></path>
+          <circle cx="7" cy="7" r="1.5" fill="#FFFFFF"></circle>
+        </svg>
+        <span class="font-headline text-title-lg text-on-surface-dark" data-design-text-token="title-lg">Coupiefy</span>
+      </a>
+
+      <nav aria-label="Primary navigation" class="flex items-center gap-gutter-xl">
+        <a href="#top" class="font-label text-label-lg text-on-surface-dark-muted hover:text-on-surface-dark transition-colors" data-design-text-token="label-lg">Home</a>
+        <a href="#coupons" class="font-label text-label-lg text-on-surface-dark-muted hover:text-on-surface-dark transition-colors" data-design-text-token="label-lg">Coupons</a>
+        <a href="#featured" class="font-label text-label-lg text-on-surface-dark-muted hover:text-on-surface-dark transition-colors" data-design-text-token="label-lg">Deals</a>
+        <a href="#brands" class="font-label text-label-lg text-on-surface-dark-muted hover:text-on-surface-dark transition-colors" data-design-text-token="label-lg">Stores</a>
+        <a href="#top" class="font-label text-label-lg text-on-surface-dark border-b-2 border-accent pb-0.5" data-design-text-token="label-lg">Categories</a>
+        <a href="#footer" class="font-label text-label-lg text-on-surface-dark-muted hover:text-on-surface-dark transition-colors" data-design-text-token="label-lg">About</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-md">
+        <button type="button" aria-label="Search" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-on-surface-dark hover:bg-border-dark transition-colors">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+        </button>
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 rounded-full bg-surface text-on-surface px-4 py-2 font-label text-label-md whitespace-nowrap hover:opacity-90">
+          <span data-design-text-token="label-md">Get Extension</span>
+          <span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_forward</span>
+        </button>
+      </div>
+    </header>
+  </div>
+
+  <main id="top" class="w-full max-w-[1240px] mx-auto px-gutter-lg">
+
+    <!-- Breadcrumb & Category Header -->
+    <section class="pt-gutter-lg pb-gutter-lg flex flex-col gap-gutter-md">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-body text-body-sm text-on-surface-muted">
+        <a href="#top" class="hover:text-on-surface" data-design-text-token="body-sm">Home</a>
+        <span class="material-symbols-outlined text-label-md" aria-hidden="true">chevron_right</span>
+        <a href="#top" class="hover:text-on-surface" data-design-text-token="body-sm">Categories</a>
+        <span class="material-symbols-outlined text-label-md" aria-hidden="true">chevron_right</span>
+        <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Electronics</span>
+      </nav>
+
+      <!-- Category Dark Banner -->
+      <div class="bg-surface-dark text-on-surface-dark rounded-xl p-gutter-xl grid grid-cols-12 gap-gutter-xl items-center">
+        <div class="col-span-7 flex flex-col items-start gap-gutter-sm">
+          <div class="inline-flex items-center gap-2 rounded-full bg-border-dark px-3.5 py-1 font-label text-label-sm text-on-surface-dark">
+            <span class="w-2 h-2 rounded-full bg-accent" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">42 Verified Tech Offers</span>
+          </div>
+          <h1 class="font-display text-headline-lg text-on-surface-dark" data-design-text-token="headline-lg">
+            Electronics Coupons &amp; Deals
+          </h1>
+          <p class="font-body text-body-lg text-on-surface-dark-muted max-w-xl" data-design-text-token="body-lg">
+            Save up to 75% on smartphones, noise-cancelling headphones, laptops, and smart home essentials from leading electronics retailers.
+          </p>
+        </div>
+        <div class="col-span-5 grid grid-cols-2 gap-gutter-md">
+          <div class="rounded-md bg-surface p-gutter-md flex items-center justify-center">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAbCVVoA-FgScgSRITKnEZyUubSBkXAuywoMRCYZ00OmB93EJw6BcsBXJdpSvAJwoMQ7uTCQ9IQEdftuYaVWYI25200djQ77z_PVKK4Xxq_ebGw0597P_94xUJeLUwCqRZzjQdcGYZeq1kF4HIM4UnCi24xouPjuNLR8oRnBWsGsd_VQXujSk4M5jolre6aaZOgcMVe4OA7NtHwvyG2PIQ0nYQKvd75u0FSPQqZ3TGE1FLMFdCDJGsi" alt="Wireless headphones" class="w-32 h-32 object-contain">
+          </div>
+          <div class="rounded-md bg-surface p-gutter-md flex items-center justify-center">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrATSHzXwJk1lEsVgAUkWR3bdld9owqYsCubJGxJGOO-uUsmVZlBGVsuKsA9-tNW-nym1hS1cz4kmikABoqC8klcN_o2ZQzo3dSo1Mf1cdgELlxQfY5ajif2aQv_ZgZgk0fHvCZQQSxlOv-spgUtSXerhMSCcj-9WVn_U4Rp7iLu4TZNzXPOfj6W-TEL0WRw2YZE0ofxBafWsYliCwx2rNz4xqy3oIg2MIjNO74OWB5ZwpEc4stC5szFtg" alt="Modern smartphones" class="w-32 h-32 object-contain">
+          </div>
+        </div>
+      </div>
+
+      <!-- Subcategory Navigation -->
+      <div class="flex items-center justify-between gap-gutter-md pt-gutter-xs">
+        <nav aria-label="Subcategories" class="flex items-center gap-gutter-sm flex-wrap">
+          <button data-component-id="chip-filter-active" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" data-sub="All" class="sub-chip inline-flex items-center rounded-full bg-primary text-on-primary px-4 py-2 font-label text-label-md">
+            <span data-design-text-token="label-md">All Electronics</span>
+          </button>
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" data-sub="Smartphones" class="sub-chip inline-flex items-center rounded-full bg-surface-secondary border border-border px-4 py-2 font-label text-label-md text-on-surface hover:bg-surface">
+            <span data-design-text-token="label-md">Smartphones</span>
+          </button>
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" data-sub="Audio" class="sub-chip inline-flex items-center rounded-full bg-surface-secondary border border-border px-4 py-2 font-label text-label-md text-on-surface hover:bg-surface">
+            <span data-design-text-token="label-md">Audio &amp; Headphones</span>
+          </button>
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" data-sub="Laptops" class="sub-chip inline-flex items-center rounded-full bg-surface-secondary border border-border px-4 py-2 font-label text-label-md text-on-surface hover:bg-surface">
+            <span data-design-text-token="label-md">Laptops &amp; Tablets</span>
+          </button>
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" data-sub="Wearables" class="sub-chip inline-flex items-center rounded-full bg-surface-secondary border border-border px-4 py-2 font-label text-label-md text-on-surface hover:bg-surface">
+            <span data-design-text-token="label-md">Wearables</span>
+          </button>
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" data-sub="Accessories" class="sub-chip inline-flex items-center rounded-full bg-surface-secondary border border-border px-4 py-2 font-label text-label-md text-on-surface hover:bg-surface">
+            <span data-design-text-token="label-md">Accessories</span>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Popular Brands in Electronics -->
+    <section id="brands" class="pb-gutter-lg">
+      <div class="rounded-md bg-surface-secondary border border-border px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <p class="font-title text-title-md text-on-surface shrink-0" data-design-text-token="title-md">Popular in Electronics</p>
+        <div class="grid grid-cols-6 gap-gutter-md items-center justify-items-center w-full text-on-surface-muted">
+          <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">amazon</span>
+          <span class="font-headline text-title-md italic text-on-surface" data-design-text-token="title-md">Flipkart</span>
+          <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">SAMSUNG</span>
+          <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Apple</span>
+          <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">SONY</span>
+          <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">OnePlus</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Category Deals -->
+    <section id="featured" class="pb-gutter-xl">
+      <div class="flex items-center gap-gutter-sm mb-gutter-md">
+        <span class="w-6 h-0.5 bg-accent" aria-hidden="true"></span>
+        <span class="font-label text-label-sm text-accent-text uppercase" data-design-text-token="label-sm">Featured Electronics Offers</span>
+      </div>
+      <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+        <article class="rounded-md bg-surface border border-border p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col items-start gap-gutter-sm">
+            <div class="flex items-center gap-2">
+              <span class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">amazon</span>
+              <span class="inline-flex items-center gap-1 rounded-full bg-verified-bg text-verified-text px-2.5 py-0.5 font-label text-label-sm">Verified</span>
+            </div>
+            <p class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">Up to 70% OFF</p>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Wireless ANC Headphones &amp; Studio Audio</p>
+            <button type="button" data-code="AMZ70ELEC" data-store="Amazon" class="get-code-btn inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-5 py-2 font-label text-label-md">
+              <span data-design-text-token="label-md">Get Code</span>
+              <span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAbCVVoA-FgScgSRITKnEZyUubSBkXAuywoMRCYZ00OmB93EJw6BcsBXJdpSvAJwoMQ7uTCQ9IQEdftuYaVWYI25200djQ77z_PVKK4Xxq_ebGw0597P_94xUJeLUwCqRZzjQdcGYZeq1kF4HIM4UnCi24xouPjuNLR8oRnBWsGsd_VQXujSk4M5jolre6aaZOgcMVe4OA7NtHwvyG2PIQ0nYQKvd75u0FSPQqZ3TGE1FLMFdCDJGsi" alt="Wireless headphones" class="w-32 h-32 object-contain shrink-0">
+        </article>
+
+        <article class="rounded-md bg-surface border border-border p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col items-start gap-gutter-sm">
+            <div class="flex items-center gap-2">
+              <span class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Flipkart</span>
+              <span class="inline-flex items-center gap-1 rounded-full bg-verified-bg text-verified-text px-2.5 py-0.5 font-label text-label-sm">Verified</span>
+            </div>
+            <p class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">Up to 75% OFF</p>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">5G Smartphones &amp; Exchange Bonus Deals</p>
+            <button type="button" data-code="FKMOBILE75" data-store="Flipkart" class="get-code-btn inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-5 py-2 font-label text-label-md">
+              <span data-design-text-token="label-md">Get Deal</span>
+              <span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrATSHzXwJk1lEsVgAUkWR3bdld9owqYsCubJGxJGOO-uUsmVZlBGVsuKsA9-tNW-nym1hS1cz4kmikABoqC8klcN_o2ZQzo3dSo1Mf1cdgELlxQfY5ajif2aQv_ZgZgk0fHvCZQQSxlOv-spgUtSXerhMSCcj-9WVn_U4Rp7iLu4TZNzXPOfj6W-TEL0WRw2YZE0ofxBafWsYliCwx2rNz4xqy3oIg2MIjNO74OWB5ZwpEc4stC5szFtg" alt="5G smartphones" class="w-32 h-32 object-contain shrink-0">
+        </article>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Filter + 3-Column Grid -->
+    <section id="coupons" class="pb-section">
+      <div class="grid grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Filters Sidebar -->
+        <aside aria-label="Filter electronics coupons" class="col-span-3 rounded-md bg-surface border border-border p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between pb-gutter-sm border-b border-border">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Filters</h2>
+            <button type="button" class="font-label text-label-sm text-accent-text hover:underline" data-design-text-token="label-sm">Clear all</button>
+          </div>
+
+          <div class="flex items-center justify-between pb-gutter-md border-b border-border">
+            <label for="cat-verified" class="font-label text-label-md text-on-surface">Verified only</label>
+            <input id="cat-verified" type="checkbox" checked class="h-4 w-4 rounded-sm border-border text-primary focus:ring-primary">
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm pb-gutter-md border-b border-border">
+            <h3 class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Discount</h3>
+            <label class="flex items-center gap-2 font-body text-body-sm text-on-surface-muted"><input type="radio" name="disc" checked class="h-4 w-4 border-border text-primary"> Any discount</label>
+            <label class="flex items-center gap-2 font-body text-body-sm text-on-surface-muted"><input type="radio" name="disc" class="h-4 w-4 border-border text-primary"> 25% off &amp; above</label>
+            <label class="flex items-center gap-2 font-body text-body-sm text-on-surface-muted"><input type="radio" name="disc" class="h-4 w-4 border-border text-primary"> 50% off &amp; above</label>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm pb-gutter-md border-b border-border">
+            <h3 class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Coupon Type</h3>
+            <label class="flex items-center gap-2 font-body text-body-sm text-on-surface-muted"><input type="checkbox" class="h-4 w-4 rounded-sm border-border text-primary"> Promo Code</label>
+            <label class="flex items-center gap-2 font-body text-body-sm text-on-surface-muted"><input type="checkbox" class="h-4 w-4 rounded-sm border-border text-primary"> Automatic Discount</label>
+            <label class="flex items-center gap-2 font-body text-body-sm text-on-surface-muted"><input type="checkbox" class="h-4 w-4 rounded-sm border-border text-primary"> Deal</label>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Brands</h3>
+            <label class="flex items-center gap-2 font-body text-body-sm text-on-surface-muted"><input type="checkbox" class="h-4 w-4 rounded-sm border-border text-primary"> Amazon</label>
+            <label class="flex items-center gap-2 font-body text-body-sm text-on-surface-muted"><input type="checkbox" class="h-4 w-4 rounded-sm border-border text-primary"> Flipkart</label>
+            <label class="flex items-center gap-2 font-body text-body-sm text-on-surface-muted"><input type="checkbox" class="h-4 w-4 rounded-sm border-border text-primary"> Samsung</label>
+            <label class="flex items-center gap-2 font-body text-body-sm text-on-surface-muted"><input type="checkbox" class="h-4 w-4 rounded-sm border-border text-primary"> Sony</label>
+            <label class="flex items-center gap-2 font-body text-body-sm text-on-surface-muted"><input type="checkbox" class="h-4 w-4 rounded-sm border-border text-primary"> OnePlus</label>
+          </div>
+        </aside>
+
+        <!-- 3-Column Electronics Grid -->
+        <div class="col-span-9 flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between">
+            <div class="flex items-baseline gap-gutter-md">
+              <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">All Electronics Offers</h2>
+              <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">Showing 6 of 42 offers</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <label for="cat-sort" class="font-label text-label-sm text-on-surface-muted">Sort by:</label>
+              <select id="cat-sort" class="rounded-full bg-surface border border-border px-4 py-1.5 pr-8 font-label text-label-md text-on-surface focus:border-primary focus:ring-0">
+                <option>Recommended</option>
+                <option>Highest Discount</option>
+                <option>Newest</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-gutter-md items-stretch">
+            <!-- Card 1 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-md bg-surface border border-border p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <header class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2"><span class="w-8 h-8 rounded-DEFAULT bg-surface-secondary border border-border flex items-center justify-center font-headline text-label-sm">SM</span><span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Samsung</span></div>
+                  <span class="rounded-full bg-verified-bg text-verified-text px-2.5 py-0.5 font-label text-label-sm">Verified</span>
+                </header>
+                <span class="inline-block w-fit rounded-full bg-accent-tint text-accent-text px-3 py-0.5 font-label text-label-sm tabular-nums">25% OFF</span>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Galaxy S-Series Offer</h3>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Extra exchange bonus plus bank cashback on flagship smartphones.</p>
+              </div>
+              <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-border">
+                <div class="flex justify-between font-body text-body-sm text-on-surface-muted"><span class="font-label text-label-sm text-on-surface">Promo Code</span><span>Exp. Jan 10</span></div>
+                <button type="button" data-code="GALAXY25" data-store="Samsung" class="get-code-btn inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-4 py-2.5 font-label text-label-md w-full"><span>Get Code</span><span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_forward</span></button>
+              </div>
+            </article>
+
+            <!-- Card 2 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-md bg-surface border border-border p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <header class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2"><span class="w-8 h-8 rounded-DEFAULT bg-surface-secondary border border-border flex items-center justify-center font-headline text-label-sm">SN</span><span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Sony</span></div>
+                  <span class="rounded-full bg-verified-bg text-verified-text px-2.5 py-0.5 font-label text-label-sm">Verified</span>
+                </header>
+                <span class="inline-block w-fit rounded-full bg-accent-tint text-accent-text px-3 py-0.5 font-label text-label-sm tabular-nums">35% OFF</span>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">WH-1000XM5 Audio Offer</h3>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Save on industry-leading noise cancelling headphones and soundbars.</p>
+              </div>
+              <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-border">
+                <div class="flex justify-between font-body text-body-sm text-on-surface-muted"><span class="font-label text-label-sm text-on-surface">Deal</span><span>Exp. Dec 31</span></div>
+                <button type="button" data-code="SONY35AUDIO" data-store="Sony" class="get-code-btn inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-4 py-2.5 font-label text-label-md w-full"><span>Get Deal</span><span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_forward</span></button>
+              </div>
+            </article>
+
+            <!-- Card 3 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-md bg-surface border border-border p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <header class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2"><span class="w-8 h-8 rounded-DEFAULT bg-surface-secondary border border-border flex items-center justify-center font-headline text-label-sm">OP</span><span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">OnePlus</span></div>
+                  <span class="rounded-full bg-verified-bg text-verified-text px-2.5 py-0.5 font-label text-label-sm">Verified</span>
+                </header>
+                <span class="inline-block w-fit rounded-full bg-accent-tint text-accent-text px-3 py-0.5 font-label text-label-sm tabular-nums">Flat ₹5,000 OFF</span>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">OnePlus Buds &amp; Pad Bundle</h3>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Instant cart savings on tablets and audio accessories.</p>
+              </div>
+              <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-border">
+                <div class="flex justify-between font-body text-body-sm text-on-surface-muted"><span class="font-label text-label-sm text-on-surface">Promo Code</span><span>Ends in 5 days</span></div>
+                <button type="button" data-code="OP5000" data-store="OnePlus" class="get-code-btn inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-4 py-2.5 font-label text-label-md w-full"><span>Get Code</span><span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_forward</span></button>
+              </div>
+            </article>
+
+            <!-- Card 4 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-md bg-surface border border-border p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <header class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2"><span class="w-8 h-8 rounded-DEFAULT bg-surface-secondary border border-border flex items-center justify-center font-headline text-label-sm">AP</span><span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Apple</span></div>
+                  <span class="rounded-full bg-verified-bg text-verified-text px-2.5 py-0.5 font-label text-label-sm">Verified</span>
+                </header>
+                <span class="inline-block w-fit rounded-full bg-accent-tint text-accent-text px-3 py-0.5 font-label text-label-sm tabular-nums">Up to 15% OFF</span>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">MacBook Air Education Offer</h3>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Special savings on M-series laptops and iPad Air models.</p>
+              </div>
+              <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-border">
+                <div class="flex justify-between font-body text-body-sm text-on-surface-muted"><span class="font-label text-label-sm text-on-surface">Automatic Discount</span><span>Exp. Jan 31</span></div>
+                <button type="button" data-code="MACEDU15" data-store="Apple" class="get-code-btn inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-4 py-2.5 font-label text-label-md w-full"><span>Get Deal</span><span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_forward</span></button>
+              </div>
+            </article>
+
+            <!-- Card 5 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-md bg-surface border border-border p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <header class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2"><span class="w-8 h-8 rounded-DEFAULT bg-surface-secondary border border-border flex items-center justify-center font-headline text-label-sm">AM</span><span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Amazon</span></div>
+                  <span class="rounded-full bg-verified-bg text-verified-text px-2.5 py-0.5 font-label text-label-sm">Verified</span>
+                </header>
+                <span class="inline-block w-fit rounded-full bg-accent-tint text-accent-text px-3 py-0.5 font-label text-label-sm tabular-nums">60% OFF</span>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Smart Home &amp; Echo Speakers</h3>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Bundle discounts on smart displays, plugs, and security cams.</p>
+              </div>
+              <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-border">
+                <div class="flex justify-between font-body text-body-sm text-on-surface-muted"><span class="font-label text-label-sm text-on-surface">Promo Code</span><span>Exp. Dec 29</span></div>
+                <button type="button" data-code="ECHO60" data-store="Amazon" class="get-code-btn inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-4 py-2.5 font-label text-label-md w-full"><span>Get Code</span><span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_forward</span></button>
+              </div>
+            </article>
+
+            <!-- Card 6 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-md bg-surface border border-border p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <header class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2"><span class="w-8 h-8 rounded-DEFAULT bg-surface-secondary border border-border flex items-center justify-center font-headline text-label-sm">FK</span><span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Flipkart</span></div>
+                  <span class="rounded-full bg-verified-bg text-verified-text px-2.5 py-0.5 font-label text-label-sm">Verified</span>
+                </header>
+                <span class="inline-block w-fit rounded-full bg-accent-tint text-accent-text px-3 py-0.5 font-label text-label-sm tabular-nums">45% OFF</span>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">4K Smart TVs &amp; Monitors</h3>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">No-cost EMI and instant card discount on QLED displays.</p>
+              </div>
+              <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-border">
+                <div class="flex justify-between font-body text-body-sm text-on-surface-muted"><span class="font-label text-label-sm text-on-surface">Deal</span><span>Exp. Jan 08</span></div>
+                <button type="button" data-code="FKTV45" data-store="Flipkart" class="get-code-btn inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-4 py-2.5 font-label text-label-md w-full"><span>Get Deal</span><span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_forward</span></button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Pagination -->
+          <nav aria-label="Pagination" class="pt-gutter-md flex items-center justify-between border-t border-border">
+            <button type="button" class="inline-flex items-center gap-1.5 rounded-full bg-surface border border-border px-4 py-2 font-label text-label-md text-on-surface-muted"><span class="material-symbols-outlined text-label-lg" aria-hidden="true">chevron_left</span>Previous</button>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" aria-current="page" class="w-9 h-9 rounded-full bg-primary text-on-primary font-label text-label-md tabular-nums">1</button>
+              <button type="button" class="w-9 h-9 rounded-full bg-surface border border-border text-on-surface font-label text-label-md tabular-nums">2</button>
+              <button type="button" class="w-9 h-9 rounded-full bg-surface border border-border text-on-surface font-label text-label-md tabular-nums">3</button>
+            </div>
+            <button type="button" class="inline-flex items-center gap-1.5 rounded-full bg-surface border border-border px-4 py-2 font-label text-label-md text-on-surface">Next<span class="material-symbols-outlined text-label-lg" aria-hidden="true">chevron_right</span></button>
+          </nav>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-Width Dark Footer -->
+  <footer id="footer" class="bg-surface-dark text-on-surface-dark pt-section pb-gutter-lg">
+    <div class="w-full max-w-[1240px] mx-auto px-gutter-lg">
+      <div class="grid grid-cols-12 gap-gutter-xl pb-gutter-xl border-b border-border-dark">
+        <div class="col-span-3 flex flex-col gap-gutter-sm">
+          <a href="#top" class="flex items-center gap-2.5">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21.41 11.58L12.41 2.58C12.05 2.22 11.55 2 11 2H4C2.9 2 2 2.9 2 4V11C2 11.55 2.22 12.05 2.59 12.42L11.59 21.42C11.95 21.78 12.45 22 13 22C13.55 22 14.05 21.78 14.41 21.41L21.41 14.41C21.78 14.05 22 13.55 22 13C22 12.45 21.77 11.94 21.41 11.58Z" fill="#F21F2B"></path><circle cx="7" cy="7" r="1.5" fill="#FFFFFF"></circle></svg>
+            <span class="font-headline text-title-lg text-on-surface-dark" data-design-text-token="title-lg">Coupiefy</span>
+          </a>
+          <p class="font-body text-body-sm text-on-surface-dark-muted" data-design-text-token="body-sm">Save More. Shop Better.</p>
+        </div>
+        <div class="col-span-2 flex flex-col gap-gutter-sm">
+          <h3 class="font-title text-title-md text-on-surface-dark">Quick Links</h3>
+          <ul class="flex flex-col gap-2 font-body text-body-sm text-on-surface-dark-muted">
+            <li><a href="#top">Home</a></li><li><a href="#coupons">Coupons</a></li><li><a href="#featured">Deals</a></li><li><a href="#brands">Stores</a></li>
+          </ul>
+        </div>
+        <div class="col-span-2 flex flex-col gap-gutter-sm">
+          <h3 class="font-title text-title-md text-on-surface-dark">Support</h3>
+          <ul class="flex flex-col gap-2 font-body text-body-sm text-on-surface-dark-muted">
+            <li><a href="#footer">Help Center</a></li><li><a href="#footer">Contact Us</a></li><li><a href="#footer">FAQs</a></li><li><a href="#footer">Terms &amp; Conditions</a></li>
+          </ul>
+        </div>
+        <div class="col-span-2 flex flex-col gap-gutter-sm">
+          <h3 class="font-title text-title-md text-on-surface-dark">Follow Us</h3>
+          <p class="font-body text-body-sm text-on-surface-dark-muted">X · Instagram · YouTube</p>
+        </div>
+        <div class="col-span-3 flex flex-col gap-gutter-sm">
+          <h3 class="font-title text-title-md text-on-surface-dark">Stay Updated</h3>
+          <p class="font-body text-body-sm text-on-surface-dark-muted">Get the latest deals and coupons straight to your inbox.</p>
+          <form class="flex items-center rounded-full bg-surface p-1 mt-1">
+            <input type="email" aria-label="Enter your email" placeholder="Enter your email" class="flex-1 min-w-0 bg-transparent border-0 focus:ring-0 font-body text-body-sm text-on-surface px-3 py-1.5">
+            <button type="submit" aria-label="Subscribe" class="shrink-0 w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-label-lg" aria-hidden="true">arrow_forward</span></button>
+          </form>
+        </div>
+      </div>
+      <div class="pt-gutter-lg flex items-center justify-between font-body text-body-sm text-on-surface-dark-muted">
+        <p>© 2026 Coupiefy. All rights reserved.</p>
+        <p>Made with <span class="text-accent">♥</span> in India</p>
+      </div>
+    </div>
+  </footer>
+
+
+</body></html>
