@@ -61,94 +61,56 @@ function devOtpResponse(plainOtp) {
 /* ------------------------------------------------------------------ */
 
 const memory = {
-
   async signup({ email, password, fullName }) {
     email = normalizeEmail(email);
     assertPassword(password);
+    if (store.userByEmail(email)) {
+      throw conflict('an account with this email already exists');
+    }
+    const salt = crypto.randomBytes(16).toString('hex');
+    const passwordHash = salt + ':' + crypto.createHash('sha256').update(salt + password).digest('hex');
+    const user = store.createUser({ email, passwordHash, fullName, role: 'user' });
 
-    const sb = this.client();
-
-    // 1. Create an already-confirmed Supabase identity.
-    const { data, error } = await sb.auth.admin.createUser({
-      email,
-      password,
-      email_confirm: true,
-      user_metadata: {
-        fullName: fullName || null,
-      },
+    const otp = otpPolicy.generateOtp();
+    store.createOtp({
+      emailHash: store.emailHash(email),
+      codeHash: otpPolicy.hashOtp(otp),
+      kind: 'signup',
+      ttlMs: otpPolicy.OTP_TTL_MS,
     });
 
-    if (error) {
-      if (/already been taken|registered/i.test(error.message)) {
-        throw conflict('an account with this email already exists');
-      }
-
-      throw serviceUnavailable(
-        'auth provider error: ' + error.message
-      );
-    }
-
-    const now = new Date().toISOString();
-
-    // 2. Create the application profile.
-    const { error: profileErr } = await sb
-      .from('users')
-      .insert({
-        id: data.user.id,
-        email,
-        full_name: fullName || null,
-        role: 'user',
-        risk_score: 0,
-        status: 'active',
-        email_confirmed_at: now,
-        created_at: now,
-        updated_at: now,
-      });
-
-    if (profileErr) {
-      console.error('Profile creation failed:', profileErr);
-      throw serviceUnavailable(
-        'users table error: ' + profileErr.message
-      );
-    }
-
-    // 3. Return the created user.
-    // No OTP is required in the current frontend flow.
-    return {
-      user: mapSupabaseUser(data.user),
-    };
+    return { user: publicUser(user), ...devOtpResponse(otp) };
   },
 
+  async verifyOtp({ email, code }) {
+    email = normalizeEmail(email);
+    if (!otpPolicy.isValidShape(code)) {
+      throw badRequest('otp must be 6 digits');
+    }
+    const user = store.userByEmail(email);
+    if (!user) throw notFoundUser();
+    if (user.emailConfirmed) {
+      return { user: publicUser(user) }; // idempotent re-verify
+    }
 
-  // async verifyOtp({ email, code }) {
-  //   email = normalizeEmail(email);
-  //   if (!otpPolicy.isValidShape(code)) {
-  //     throw badRequest('otp must be 6 digits');
-  //   }
-  //   const user = store.userByEmail(email);
-  //   if (!user) throw notFoundUser();
-  //   if (user.emailConfirmed) {
-  //     return { user: publicUser(user) }; // idempotent re-verify
-  //   }
+    const row = store.activeOtpFor(store.emailHash(email), 'signup');
+    if (!row) {
+      throw unauthorized('no active otp for this email; request a new one', 'otp_not_found');
+    }
+    if (row.attempts >= otpPolicy.MAX_ATTEMPTS) {
+      throw unauthorized('otp attempts exceeded; request a new one', 'otp_attempts_exceeded');
+    }
+    row.attempts += 1;
+    store.updateOtp(row.id, { attempts: row.attempts });
 
-  //   const row = store.activeOtpFor(store.emailHash(email), 'signup');
-  //   if (!row) {
-  //     throw unauthorized('no active otp for this email; request a new one', 'otp_not_found');
-  //   }
-  //   if (row.attempts >= otpPolicy.MAX_ATTEMPTS) {
-  //     throw unauthorized('otp attempts exceeded; request a new one', 'otp_attempts_exceeded');
-  //   }
-  //   row.attempts += 1;
-  //   store.updateOtp(row.id, { attempts: row.attempts });
+    if (row.codeHash !== otpPolicy.hashOtp(code)) {
+      throw unauthorized('incorrect otp', 'otp_mismatch');
+    }
 
-  //   if (row.codeHash !== otpPolicy.hashOtp(code)) {
-  //     throw unauthorized('incorrect otp', 'otp_mismatch');
-  //   }
-
-  //   store.updateOtp(row.id, { usedAt: new Date().toISOString() });
-  //   const updated = store.updateUser(user.id, { emailConfirmed: true });
-  //   return { user: publicUser(updated) };
-  // },
+    store.updateOtp(row.id, { usedAt: new Date().toISOString() });
+    const updated = store.updateUser(user.id, { emailConfirmed: true });
+    return { user: publicUser(updated) };
+  },
 
   async login({ email, password }) {
     email = normalizeEmail(email);
@@ -320,27 +282,37 @@ const supabase = {
     return c;
   },
 
+
   async signup({ email, password, fullName }) {
     email = normalizeEmail(email);
     assertPassword(password);
-    const { data, error } = await this.client().auth.admin.createUser({
+
+    const sb = this.client();
+
+    // Create an already-confirmed Supabase identity.
+    const { data, error } = await sb.auth.admin.createUser({
       email,
       password,
-      email_confirm: false, // we confirm via our own OTP table
-      user_metadata: { fullName: fullName || null },
+      email_confirm: true,
+      user_metadata: {
+        fullName: fullName || null,
+      },
     });
+
     if (error) {
-      if (String(error.message).match(/already been taken|registered/i)) {
+      if (/already been taken|registered/i.test(error.message)) {
         throw conflict('an account with this email already exists');
       }
-      throw serviceUnavailable('auth provider error: ' + error.message);
+
+      console.error('Supabase signup failed:', error);
+
+      throw serviceUnavailable('Authentication provider error.');
     }
 
-    // Ensure the application profile row exists in public.users — the
-    // otp_codes foreign key and loadUser() both depend on it.
     const now = new Date().toISOString();
-    const { error: profileErr } = await this
-      .client()
+
+    // Create the corresponding application profile.
+    const { error: profileErr } = await sb
       .from('users')
       .insert({
         id: data.user.id,
@@ -353,23 +325,21 @@ const supabase = {
         created_at: now,
         updated_at: now,
       });
-    if (profileErr) throw serviceUnavailable('users table error: ' + profileErr.message);
 
-    // Mail delivery is not wired yet (no provider), so confirm the
-    // identity directly — otherwise Supabase blocks password sign-in
-    // with "Email not confirmed". /verify-otp remains for when a
-    // provider lands.
-    const { error: confirmErr } = await this.client().auth.admin.updateUserById(
-      data.user.id,
-      { email_confirmed_at: now },
-    );
-    if (confirmErr) throw serviceUnavailable('auth provider error: ' + confirmErr.message);
+    if (profileErr) {
+      console.error('Profile creation failed:', profileErr);
 
-    const otp = otpPolicy.generateOtp();
-    await this.writeOtpRow(data.user.id, email, otp, 'signup');
-    const user = mapSupabaseUser(data.user);
-    return { user, ...devOtpResponse(otp) };
+      // Avoid leaving an orphaned Auth identity.
+      await sb.auth.admin.deleteUser(data.user.id);
+
+      throw serviceUnavailable('Unable to create user profile.');
+    }
+
+    return {
+      user: mapSupabaseUser(data.user),
+    };
   },
+  
 
   async writeOtpRow(userId, email, otp, kind) {
     const { error } = await this
@@ -439,26 +409,10 @@ const supabase = {
     const sb = this.client();
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) {
-      console.error('Supabase authentication failed:', {
-        message: error.message,
-        status: error.status,
-        code: error.code,
-      });
-
-      if (
-        error.code === 'invalid_credentials' ||
-        error.code === 'email_not_confirmed' ||
-        /invalid login credentials|email not confirmed/i.test(error.message)
-      ) {
-        throw unauthorized(
-          'Invalid email or password.',
-          'invalid_credentials'
-        );
+      if (String(error.message).match(/invalid/i) || error.status === 400) {
+        throw unauthorized('invalid credentials', 'invalid_credentials');
       }
-
-      throw serviceUnavailable(
-        'Authentication provider error.'
-      );
+      throw serviceUnavailable('auth provider error: ' + error.message);
     }
     // Second login within the access-token window reuses the existing
     // session: Supabase's PKCE-free password flow refreshes the same
@@ -623,7 +577,7 @@ function mapSupabaseUser(authUser) {
     fullName: (authUser.user_metadata || {}).fullName || null,
     role: 'user',
     status: 'active',
-    emailConfirmed: false,
+    emailConfirmed: Boolean(authUser.email_confirmed_at),
     createdAt: authUser.created_at,
   };
 }
