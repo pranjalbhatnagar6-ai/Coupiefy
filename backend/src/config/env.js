@@ -52,7 +52,7 @@ const env = {
   isProduction,
   PORT: Number.parseInt(process.env.PORT || '4000', 10),
   // Keep CORS strict: explicit origin list only.
-  CORS_ORIGIN: (process.env.CORS_ORIGIN || 'http://localhost:5173')
+  CORS_ORIGIN: (process.env.CORS_ORIGIN || 'https://coupiefy.vercel.app,http://localhost:5173')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean),

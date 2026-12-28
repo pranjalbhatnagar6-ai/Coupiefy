@@ -298,6 +298,24 @@ const supabase = {
       throw serviceUnavailable('auth provider error: ' + error.message);
     }
 
+    // Ensure the application profile row exists in public.users — the
+    // otp_codes foreign key and loadUser() both depend on it.
+    const now = new Date().toISOString();
+    const { error: profileErr } = await this
+      .client()
+      .from('users')
+      .insert({
+        id: data.user.id,
+        email,
+        full_name: fullName || null,
+        role: 'user',
+        risk_score: 0,
+        status: 'active',
+        created_at: now,
+        updated_at: now,
+      });
+    if (profileErr) throw serviceUnavailable('users table error: ' + profileErr.message);
+
     const otp = otpPolicy.generateOtp();
     await this.writeOtpRow(data.user.id, email, otp, 'signup');
     const user = mapSupabaseUser(data.user);
