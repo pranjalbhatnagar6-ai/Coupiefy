@@ -141,14 +141,15 @@ export function SignupPage() {
     setBusy(true);
     setError(null);
     try {
-      const { devOtp } = await signup({
+      await signup({
         fullName: fullName.trim() || undefined,
         email: email.trim(),
         password,
       });
-      navigate(`/verify-otp?email=${encodeURIComponent(email.trim())}`, {
-        state: { email: email.trim(), devOtp },
-      });
+      // OTP email delivery is not wired yet (no mail provider), so skip
+      // /verify-otp and go straight to sign-in — the Supabase identity is
+      // created at signup and password login is already enabled.
+      navigate('/login', { state: { email: email.trim(), from: '/dashboard' } });
     } catch (err) {
       setError(describeApiError(err));
       setBusy(false);
