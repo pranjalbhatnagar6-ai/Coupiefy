@@ -311,10 +311,21 @@ const supabase = {
         role: 'user',
         risk_score: 0,
         status: 'active',
+        email_confirmed_at: now,
         created_at: now,
         updated_at: now,
       });
     if (profileErr) throw serviceUnavailable('users table error: ' + profileErr.message);
+
+    // Mail delivery is not wired yet (no provider), so confirm the
+    // identity directly — otherwise Supabase blocks password sign-in
+    // with "Email not confirmed". /verify-otp remains for when a
+    // provider lands.
+    const { error: confirmErr } = await this.client().auth.admin.updateUserById(
+      data.user.id,
+      { email_confirmed_at: now },
+    );
+    if (confirmErr) throw serviceUnavailable('auth provider error: ' + confirmErr.message);
 
     const otp = otpPolicy.generateOtp();
     await this.writeOtpRow(data.user.id, email, otp, 'signup');
