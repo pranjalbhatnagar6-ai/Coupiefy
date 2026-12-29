@@ -25,6 +25,7 @@
 
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
+const { OAuth2Client } = require('google-auth-library');
 const env = require('../config/env');
 const { getSupabase } = require('../config/supabaseClient');
 const store = require('./memoryStore');
@@ -146,6 +147,81 @@ const memory = {
     );
     const refresh = jwt.sign(
       { sub: user.id, jti: 'ref' + crypto.randomBytes(8).toString('hex'), adapter: 'memory' },
+      env.JWT_SECRET,
+      { expiresIn: MEMORY_JWT_REFRESH_TTL }
+    );
+    store.createSession(user.id, access, refresh);
+    const accessExp = jwt.decode(access).exp * 1000;
+    return sessionResponse(user, access, refresh, accessExp);
+  },
+
+  async googleAuth({ idToken }) {
+    if (!env.GOOGLE.clientId) {
+      throw serviceUnavailable('Google OAuth is not configured on the server.');
+    }
+    const client = new OAuth2Client(env.GOOGLE.clientId);
+    let ticket;
+    try {
+      ticket = await client.verifyIdToken({
+        idToken,
+        audience: env.GOOGLE.clientId,
+      });
+    } catch {
+      throw unauthorized('could not verify Google account', 'google_invalid_token');
+    }
+    const payload = ticket.getPayload();
+    if (!payload || !payload.email) {
+      throw unauthorized('Google account has no verified email', 'google_no_email');
+    }
+
+    const email = normalizeEmail(payload.email);
+    const fullName = payload.name || null;
+
+    let user = store.userByEmail(email);
+    const isNew = !user;
+    if (isNew) {
+      // Google-verified email: mark confirmed and active. No password —
+      // password login will never succeed on a Google-only account.
+      user = store.createUser({
+        email,
+        passwordHash: 'google:none',
+        fullName,
+        role: 'user',
+      });
+      store.updateUser(user.id, { emailConfirmed: true, status: 'active', provider: 'google' });
+      user = store.userById(user.id);
+    }
+
+    // Reuse-or-mint: same session semantics as email/password login.
+    const existing = store.sessionFor(user.id);
+    if (existing) {
+      try {
+        jwt.verify(existing.token, env.JWT_SECRET);
+        return sessionResponse(user, existing.token, existing.refreshToken || existing.token, existing.expiresAt);
+      } catch {
+        store.deleteSession(user.id);
+      }
+    }
+
+    const access = jwt.sign(
+      {
+        sub: user.id,
+        role: user.role,
+        email,
+        jti: 'acc' + crypto.randomBytes(8).toString('hex'),
+        adapter: 'memory',
+        provider: 'google',
+      },
+      env.JWT_SECRET,
+      { expiresIn: MEMORY_JWT_TTL }
+    );
+    const refresh = jwt.sign(
+      {
+        sub: user.id,
+        jti: 'ref' + crypto.randomBytes(8).toString('hex'),
+        adapter: 'memory',
+        provider: 'google',
+      },
       env.JWT_SECRET,
       { expiresIn: MEMORY_JWT_REFRESH_TTL }
     );
@@ -425,6 +501,50 @@ const supabase = {
     );
   },
 
+  async googleAuth({ idToken }) {
+    if (!env.GOOGLE.clientId) {
+      throw serviceUnavailable('Google OAuth is not configured on the server.');
+    }
+    const client = new OAuth2Client(env.GOOGLE.clientId);
+    let ticket;
+    try {
+      ticket = await client.verifyIdToken({
+        idToken,
+        audience: env.GOOGLE.clientId,
+      });
+    } catch {
+      throw unauthorized('could not verify Google account', 'google_invalid_token');
+    }
+    const payload = ticket.getPayload();
+    if (!payload || !payload.email) {
+      throw unauthorized('Google account has no verified email', 'google_no_email');
+    }
+
+    const email = normalizeEmail(payload.email);
+    const fullName = payload.name || null;
+
+    const sb = this.client();
+    const { data: idData, error: idErr } = await sb.auth.admin.listUsers();
+    if (idErr) throw serviceUnavailable('auth provider error: ' + idErr.message);
+    const match = (idData.users || []).find((u) => u.email === email);
+
+    let userId;
+    if (match) {
+      userId = match.id;
+    } else {
+      const { data: created, error: createErr } = await sb.auth.admin.createUser({
+        email,
+        email_confirm: true,
+        user_metadata: { fullName: fullName || null },
+      });
+      if (createErr) throw serviceUnavailable('auth provider error: ' + createErr.message);
+      userId = created.user.id;
+    }
+
+    const user = await this.loadUser(userId, email);
+    return { user, isNew: match == null };
+  },
+
   async loadUser(userId, email) {
     const sb = this.client();
     const { data, error } = await sb.from('users').select().eq('id', userId).maybeSingle();
@@ -498,7 +618,6 @@ const supabase = {
     if (error) throw serviceUnavailable('sign-out error: ' + error.message);
     return { loggedOut: true };
   },
-
   async resendOtp({ email }) {
     email = normalizeEmail(email);
     const sb = this.client();

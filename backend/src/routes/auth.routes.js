@@ -28,7 +28,7 @@ const { getAdapter } = require('../services/authService');
 const { createLimiter } = require('../middleware/rateLimiter');
 const { wrap } = require('../middleware/asyncHandler');
 const { verifyToken } = require('../middleware/verifyToken');
-const { badRequest } = require('../middleware/errorHandler');
+const { HttpError, badRequest, unauthorized, forbidden, conflict, serviceUnavailable, notImplemented } = require('../middleware/errorHandler');
 
 const router = express.Router();
 
@@ -199,6 +199,67 @@ router.post(
 router.get('/me', verifyToken, wrap(async (req, res) => {
   const me = await adapter.me({ userId: req.auth.userId });
   res.json({ user: me, adapter: env.AUTH_ADAPTER });
+}));
+
+// GET /api/auth/google ------------------------------------------------------
+// Starts the Google OAuth flow: redirects the user to Google's consent
+// screen. Same entry point for signup and login.
+router.get('/google', wrap(async (req, res) => {
+  if (!env.GOOGLE.clientId) {
+    throw serviceUnavailable('Google OAuth is not configured on the server.');
+  }
+  const { OAuth2Client } = require('google-auth-library');
+  const client = new OAuth2Client(env.GOOGLE.clientId);
+  const authUrl = client.generateAuthUrl({
+    access_type: 'offline',
+    scope: ['openid', 'email', 'profile'],
+    redirect_uri: env.GOOGLE.callbackUrl,
+    prompt: 'select_account',
+  });
+  res.redirect(authUrl);
+}));
+
+// GET /api/auth/google/callback ---------------------------------------------
+// Google redirects here after the user consents. Exchange the code for
+// Google tokens, verify the ID token, find-or-create the Coupiefy account,
+// issue our JWT, then redirect back to the frontend with the session tokens.
+router.get('/google/callback', wrap(async (req, res) => {
+  const { code } = req.query;
+  if (!code || typeof code !== 'string') {
+    throw badRequest('missing authorization code from Google');
+  }
+
+  if (!env.GOOGLE.clientId || !env.GOOGLE.clientSecret) {
+    throw serviceUnavailable('Google OAuth is not configured on the server.');
+  }
+
+  const { OAuth2Client } = require('google-auth-library');
+  const client = new OAuth2Client(env.GOOGLE.clientId, env.GOOGLE.clientSecret);
+
+  const { tokens } = await client.getToken({
+    code,
+    redirect_uri: env.GOOGLE.callbackUrl,
+  });
+
+  if (!tokens.id_token) {
+    throw unauthorized('Google did not return an ID token', 'google_no_id_token');
+  }
+
+  const result = await adapter.googleAuth({ idToken: tokens.id_token });
+
+  const { accessToken, refreshToken, expiresIn, expiresAt } = result;
+
+  // Redirect back to the frontend with the session tokens. The frontend
+  // captures them from the URL and stores them in localStorage, then
+  // navigates to /dashboard.
+  const params = new URLSearchParams();
+  if (accessToken) params.set('accessToken', accessToken);
+  if (refreshToken) params.set('refreshToken', refreshToken);
+  if (expiresIn != null) params.set('expiresIn', String(expiresIn));
+  if (expiresAt != null) params.set('expiresAt', String(expiresAt));
+  params.set('isNew', String(Boolean(result.isNew)));
+
+  res.redirect(`${env.FRONTEND_BASE_URL}/auth/google/callback?${params.toString()}`);
 }));
 
 module.exports = router;

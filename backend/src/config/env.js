@@ -84,9 +84,24 @@ const env = {
       : DEV_FALLBACK_JWT_SECRET),
   USING_DEV_JWT_SECRET: !process.env.JWT_SECRET,
 
+  // Base URLs used by OAuth redirects
+  API_BASE_URL: process.env.API_BASE_URL || 'http://localhost:4000',
+  FRONTEND_BASE_URL: process.env.FRONTEND_BASE_URL || 'http://localhost:5173',
+
   // Admin seeding script
   ADMIN_EMAIL: process.env.ADMIN_EMAIL || 'admin@coupiefy.dev',
   ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || 'change-me-strong',
+
+  // Google OAuth (web application) — configured in Google Cloud Console.
+  // Required: GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.
+  // Redirect URI registered in GCP: http://localhost:4000/api/auth/google/callback
+  GOOGLE: {
+    clientId: process.env.GOOGLE_CLIENT_ID || '',
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
+    callbackUrl:
+      process.env.GOOGLE_CALLBACK_URL ||
+      `${process.env.API_BASE_URL || 'http://localhost:4000'}/api/auth/google/callback`,
+  },
 
   // Coupon code vault (AES-256-GCM). 32-byte key as 64 hex chars.
   // Dev fallback is a fixed local key (never used in production).
