@@ -62,7 +62,7 @@ export default function OtpBoxes({ value, onChange, disabled, autoFocus }: OtpBo
   };
 
   return (
-    <div className="flex items-center justify-between gap-2 sm:justify-start sm:gap-2.5">
+    <div className="grid grid-cols-6 gap-gutter-sm">
       {Array.from({ length: LENGTH }, (_, i) => (
         <input
           key={i}
@@ -79,7 +79,7 @@ export default function OtpBoxes({ value, onChange, disabled, autoFocus }: OtpBo
           autoComplete={i === 0 ? 'one-time-code' : 'off'}
           aria-label={`Digit ${i + 1} of ${LENGTH}`}
           maxLength={2}
-          className="h-12 w-10 rounded border border-border bg-surface text-center font-title text-title-lg text-on-surface transition duration-state-change focus:ring-2 focus:ring-accent/30 focus:outline-none disabled:opacity-50"
+          className="h-14 w-full rounded-DEFAULT border border-border bg-surface text-center font-code text-headline-sm text-on-surface transition duration-state-change focus:border-primary focus:ring-0 disabled:opacity-50"
         />
       ))}
     </div>

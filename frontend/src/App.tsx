@@ -70,16 +70,25 @@ function AdminRoute({ children }: { children: ReactNode }) {
  * - /admin, /admin/coupons/:id/verify                     → AdminRoute
  * - /verify-otp, /forgot-password                          → public flows
  */
+/**
+ * Standalone full-page routes that render without the app shell (header/footer):
+ * all four stitch auth references (sign_up / login / forgot_password /
+ * email_otp_verification) are centered white cards on their own grey page.
+ */
+const standaloneRoutes = [
+  { path: '/signup', element: <SignupPage /> },
+  { path: '/login', element: <LoginPage /> },
+  { path: '/verify-otp', element: <VerifyOtpPage /> },
+  { path: '/forgot-password', element: <ForgotPasswordPage /> },
+];
+
 const router = createBrowserRouter([
+  ...standaloneRoutes,
   {
     path: '/',
     element: <Layout />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'login', element: <LoginPage /> },
-      { path: 'signup', element: <SignupPage /> },
-      { path: 'verify-otp', element: <VerifyOtpPage /> },
-      { path: 'forgot-password', element: <ForgotPasswordPage /> },
       {
         path: 'dashboard',
         element: (
