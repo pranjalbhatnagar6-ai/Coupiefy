@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import CodeDisplay from '../components/CodeDisplay';
 import { findDemoOffer, demoPricePaise } from '../data/demoOffers';
+import { RAZORPAY_KEY_ID } from '../lib/api';
+import { shortRef } from '../lib/payment';
 import { formatRupees } from '../lib/money';
 
 type BuyState = 'idle' | 'processing' | 'paid';
@@ -11,23 +13,22 @@ type BuyState = 'idle' | 'processing' | 'paid';
 /**
  * Buy page for demo Explore offers (/coupons/:id/buy).
  *
- * These offers are presentation-only and are NOT wired to the payment API, so
- * the "purchase" is simulated: click Buy → a short processing beat → paid.
- * The code stays masked (CodeDisplay `authorized={false}`) until the simulated
- * purchase completes, then it is revealed and can be copied.
+ * Demo offers are presentation-only — they are NOT backend coupons, so this
+ * page opens the Razorpay test-mode Standard Checkout in key-only mode (no
+ * order_id) with the public key, matching the real-coupon flow's gateway
+ * behavior. The code stays masked (CodeDisplay `authorized={false}`) until
+ * the gateway's success handler fires; a cancel or failed payment returns the
+ * page to idle with the code still hidden and a retry available.
  */
 export default function CouponBuyPage() {
   const { id } = useParams<{ id: string }>();
   const offer = id ? findDemoOffer(Number(id)) : undefined;
 
   const [state, setState] = useState<BuyState>('idle');
-  const timer = useRef<number | null>(null);
-  useEffect(
-    () => () => {
-      if (timer.current) window.clearTimeout(timer.current);
-    },
-    [],
-  );
+  const [note, setNote] = useState<string | null>(null);
+  const [paymentRef, setPaymentRef] = useState<string | null>(null);
+  // Guards against a stale ondismiss/failed callback from a previous attempt.
+  const rzpRef = useRef<RazorpayInstance | null>(null);
 
   if (!offer) {
     return (
@@ -46,11 +47,49 @@ export default function CouponBuyPage() {
   const price = demoPricePaise(offer);
   const paid = state === 'paid';
 
-  const handleBuy = () => {
+  const openGateway = () => {
     if (state !== 'idle') return;
+    setNote(null);
+
+    if (!RAZORPAY_KEY_ID) {
+      setNote('Payments are not set up yet. Please try again later.');
+      return;
+    }
+    if (typeof window.Razorpay === 'undefined') {
+      setNote('Payment gateway could not be loaded. Check your connection and try again.');
+      return;
+    }
+
     setState('processing');
-    if (timer.current) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setState('paid'), 1200);
+    const rzp = new window.Razorpay({
+      key: RAZORPAY_KEY_ID,
+      amount: price,
+      currency: 'INR',
+      name: 'Coupiefy',
+      description: offer.title,
+      modal: {
+        ondismiss: () => {
+          if (rzpRef.current !== rzp) return;
+          rzpRef.current = null;
+          setState('idle');
+          setNote('Payment cancelled — your code stays hidden. You can try again.');
+        },
+      },
+      handler: (resp) => {
+        if (rzpRef.current !== rzp) return;
+        rzpRef.current = null;
+        setState('paid');
+        setPaymentRef(resp.razorpay_payment_id || null);
+      },
+    });
+    rzp.on('payment.failed', () => {
+      if (rzpRef.current !== rzp) return;
+      rzpRef.current = null;
+      setState('idle');
+      setNote('Payment failed — please try again.');
+    });
+    rzpRef.current = rzp;
+    rzp.open();
   };
 
   return (
@@ -111,13 +150,23 @@ export default function CouponBuyPage() {
                 <CodeDisplay authorized={false} note="Your coupon code is revealed after payment." />
               )}
 
-              <Button variant="primary" className="w-full" disabled={state !== 'idle'} onClick={handleBuy}>
-                {state === 'processing' ? 'Processing payment…' : `Buy for ${formatRupees(price)}`}
+              <Button variant="primary" className="w-full" disabled={state !== 'idle'} onClick={openGateway}>
+                {paid
+                  ? 'Payment complete'
+                  : state === 'processing'
+                    ? 'Payment in progress…'
+                    : `Buy for ${formatRupees(price)}`}
               </Button>
 
               {paid && (
                 <p className="font-body text-body-sm text-verified-text" role="status">
-                  Payment complete — your code is ready to copy.
+                  Payment complete{paymentRef ? ` — reference ${shortRef(paymentRef)}` : ''}. Your code
+                  is ready to copy.
+                </p>
+              )}
+              {note && !paid && (
+                <p className="font-body text-body-sm text-accent-text" role="alert">
+                  {note}
                 </p>
               )}
             </div>
