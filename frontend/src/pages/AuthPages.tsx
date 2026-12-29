@@ -85,15 +85,19 @@ export function AuthShell({
 }
 
 /**
- * "Continue with Google" — visual placeholder (stitch design) until OAuth is
- * wired to a provider; renders the multicolour G mark and does nothing.
+ * "Continue with Google" — stitch design. Renders the multicolour G mark and,
+ * when wired via `onGoogleLogin`, starts the Google OAuth flow by navigating
+ * to the backend's /api/auth/google endpoint (which redirects to Google's
+ * consent screen).
  */
-export function GoogleButton() {
+export function GoogleButton({ onGoogleLogin }: { onGoogleLogin?: () => void }) {
   return (
     <button
       type="button"
       aria-label="Continue with Google"
-      className="inline-flex w-full items-center justify-center gap-2.5 rounded-full border border-border bg-surface py-2.5 font-label text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-secondary"
+      onClick={onGoogleLogin}
+      disabled={!onGoogleLogin}
+      className="inline-flex w-full items-center justify-center gap-2.5 rounded-full border border-border bg-surface py-2.5 font-label text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-secondary disabled:opacity-50 disabled:cursor-not-allowed"
     >
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
         <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
@@ -195,7 +199,7 @@ export function PasswordInput({
  * originating route (or /dashboard).
  */
 export function LoginPage() {
-  const { login, isAuthenticated } = useSession();
+  const { login, loginWithGoogle, isAuthenticated } = useSession();
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState(
@@ -295,7 +299,7 @@ export function LoginPage() {
 
       <OrDivider />
 
-      <GoogleButton />
+      <GoogleButton onGoogleLogin={loginWithGoogle} />
 
       <p className="text-center font-body text-body-sm text-on-surface-muted">
         Don&apos;t have an account?{' '}
@@ -316,7 +320,7 @@ export function LoginPage() {
  * lands on /login with the email pre-filled.
  */
 export function SignupPage() {
-  const { signup, isAuthenticated } = useSession();
+  const { signup, loginWithGoogle, isAuthenticated } = useSession();
   const navigate = useNavigate();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -450,7 +454,7 @@ export function SignupPage() {
 
       <OrDivider />
 
-      <GoogleButton />
+      <GoogleButton onGoogleLogin={loginWithGoogle} />
 
       <p className="text-center font-body text-body-sm text-on-surface-muted">
         Already have an account?{' '}
