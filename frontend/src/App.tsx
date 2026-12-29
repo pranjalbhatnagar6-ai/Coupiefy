@@ -22,7 +22,6 @@ import OrderDetailPage from './pages/OrderDetailPage';
 import AdminPage from './pages/AdminPage';
 import AdminVerifyPage from './pages/AdminVerifyPage';
 import NotFoundPage from './pages/NotFoundPage';
-import { clearSessionStorage, storeSessionTokens } from './lib/api';
 import { useSession } from './lib/session';
 
 /** Spinner shown while the stored token is being validated via /me. */

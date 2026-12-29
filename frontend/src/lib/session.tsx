@@ -35,8 +35,10 @@ export interface SessionContextValue {
   login(email: string, password: string): Promise<SessionUser>;
   /** Start Google OAuth: opens Google's consent screen in the same tab.
    *  The callback lands on /auth/google/callback which stores tokens and
-   *  redirects to /dashboard. */
-  loginWithGoogle(): Promise<void>;
+   *  redirects to /dashboard. Synchronous by design: it is a full-page
+   *  navigation to the backend's /api/auth/google endpoint, so there is
+   *  nothing to await. */
+  loginWithGoogle(): void;
   /** Store tokens returned by the Google OAuth callback and restore the
    *  session (fetches the user profile via /me). */
   receiveGoogleTokens(accessToken: string, refreshToken: string): Promise<void>;
