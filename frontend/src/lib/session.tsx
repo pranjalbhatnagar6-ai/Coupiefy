@@ -33,6 +33,13 @@ export interface SessionContextValue {
   isAdmin: boolean;
   /** Persist the returned tokens and enter the authenticated state. */
   login(email: string, password: string): Promise<SessionUser>;
+  /** Start Google OAuth: opens Google's consent screen in the same tab.
+   *  The callback lands on /auth/google/callback which stores tokens and
+   *  redirects to /dashboard. */
+  loginWithGoogle(): Promise<void>;
+  /** Store tokens returned by the Google OAuth callback and restore the
+   *  session (fetches the user profile via /me). */
+  receiveGoogleTokens(accessToken: string, refreshToken: string): Promise<void>;
   signup(input: { fullName?: string; email: string; password: string }): Promise<{
     user: SessionUser;
     devOtp?: string;
@@ -82,6 +89,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return res.user;
   }, []);
 
+  const loginWithGoogle = useCallback(() => {
+    window.location.href = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000'}/api/auth/google`;
+  }, []);
+
+  const receiveGoogleTokens = useCallback(async (accessToken: string, refreshToken: string) => {
+    storeSessionTokens(accessToken, refreshToken);
+    try {
+      const res = await apiMe();
+      setUser(res.user);
+      setStatus('authenticated');
+    } catch {
+      clearSessionStorage();
+      setUser(null);
+      setStatus('unauthenticated');
+    }
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await apiLogout();
@@ -118,6 +142,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       isAuthenticated: status === 'authenticated',
       isAdmin: user?.role === 'admin',
       login,
+      loginWithGoogle,
+      receiveGoogleTokens,
       signup,
       resendOtp,
       verifyOtp,
@@ -125,7 +151,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       resetPassword,
       logout,
     }),
-    [status, user, login, signup, resendOtp, verifyOtp, forgotPassword, resetPassword, logout],
+    [status, user, login, loginWithGoogle, receiveGoogleTokens, signup, resendOtp, verifyOtp, forgotPassword, resetPassword, logout],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

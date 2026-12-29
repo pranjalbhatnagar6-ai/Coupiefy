@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
+import { useEffect } from 'react';
 import {
   createBrowserRouter,
   Navigate,
   Outlet,
   RouterProvider,
   useLocation,
+  useNavigate,
 } from 'react-router-dom';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
@@ -20,6 +22,7 @@ import OrderDetailPage from './pages/OrderDetailPage';
 import AdminPage from './pages/AdminPage';
 import AdminVerifyPage from './pages/AdminVerifyPage';
 import NotFoundPage from './pages/NotFoundPage';
+import { clearSessionStorage, storeSessionTokens } from './lib/api';
 import { useSession } from './lib/session';
 
 /** Spinner shown while the stored token is being validated via /me. */
@@ -80,7 +83,37 @@ const standaloneRoutes = [
   { path: '/login', element: <LoginPage /> },
   { path: '/verify-otp', element: <VerifyOtpPage /> },
   { path: '/forgot-password', element: <ForgotPasswordPage /> },
+  { path: '/auth/google/callback', element: <GoogleCallbackPage /> },
 ];
+
+/**
+ * Phase 2 Google OAuth callback (TASK 3): captures tokens (accessToken,
+ * refreshToken, expiresIn, expiresAt, isNew) passed by the backend's
+ * /api/auth/google/callback redirect, stores them via the session provider
+ * and then sends the user to /dashboard. Missing tokens bounce to /login.
+ */
+function GoogleCallbackPage() {
+  const { receiveGoogleTokens, isAuthenticated } = useSession();
+  const navigate = useNavigate();
+  const { search } = useLocation();
+
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    const accessToken = params.get('accessToken');
+    const refreshToken = params.get('refreshToken');
+
+    if (!accessToken || !refreshToken) {
+      navigate('/login', { replace: true });
+      return;
+    }
+
+    receiveGoogleTokens(accessToken, refreshToken);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />;
+  return null;
+}
 
 const router = createBrowserRouter([
   ...standaloneRoutes,
