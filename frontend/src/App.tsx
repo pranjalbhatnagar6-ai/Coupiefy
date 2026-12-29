@@ -8,6 +8,7 @@ import {
 } from 'react-router-dom';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
+import CouponsPage from './pages/CouponsPage';
 import { LoginPage, SignupPage } from './pages/AuthPages';
 import { ForgotPasswordPage, VerifyOtpPage } from './pages/OtpPages';
 import DashboardPage from './pages/DashboardPage';
@@ -94,6 +95,7 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+      { path: 'coupons', element: <CouponsPage /> },
       {
         path: 'coupons/:id',
         element: <CouponDetailPage />,

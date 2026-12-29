@@ -270,11 +270,14 @@ async function detailCouponPublic(req, res) {
       });
     }
 
-    // Public detail: same fields as list, no code.
+    // Public detail: same fields as list, no code. Merchant projection matches
+    // the list shape ({ id, name: null } — name is presentation-only, resolved
+    // on the frontend from the seed catalogue).
     return res.json({
       id: coupon.id,
       sellerId: coupon.sellerId,
       merchantId: coupon.merchantId,
+      merchant: coupon.merchantId ? { id: coupon.merchantId, name: null } : null,
       title: coupon.title,
       description: coupon.description || null,
       discountType: coupon.discountType,
