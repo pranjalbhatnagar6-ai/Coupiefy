@@ -14,6 +14,7 @@ import { ForgotPasswordPage, VerifyOtpPage } from './pages/OtpPages';
 import DashboardPage from './pages/DashboardPage';
 import CreateCouponPage from './pages/CreateCouponPage';
 import CouponDetailPage from './pages/CouponDetailPage';
+import CouponBuyPage from './pages/CouponBuyPage';
 import MyOrdersPage from './pages/MyOrdersPage';
 import OrderDetailPage from './pages/OrderDetailPage';
 import AdminPage from './pages/AdminPage';
@@ -96,6 +97,10 @@ const router = createBrowserRouter([
         ),
       },
       { path: 'coupons', element: <CouponsPage /> },
+      {
+        path: 'coupons/:id/buy',
+        element: <CouponBuyPage />,
+      },
       {
         path: 'coupons/:id',
         element: <CouponDetailPage />,
