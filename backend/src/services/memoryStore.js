@@ -27,6 +27,8 @@ const FILES = {
   auditLog: path.join(DATA_DIR, 'audit_log.json'),
   verificationFeedback: path.join(DATA_DIR, 'verification_feedback.json'),
   withdrawals: path.join(DATA_DIR, 'withdrawals.json'),
+  savedCoupons: path.join(DATA_DIR, 'saved_coupons.json'),
+  activityEvents: path.join(DATA_DIR, 'activity_events.json'),
 };
 
 function loadTable(file) {
@@ -66,6 +68,8 @@ const SEQ_BY_PREFIX = {
   aud: 'auditLog',
   fbk: 'verificationFeedback',
   wdl: 'withdrawals',
+  svd: 'savedCoupons',
+  act: 'activityEvents',
 };
 function nextSeq(prefix) {
   const table = store[SEQ_BY_PREFIX[prefix]];
@@ -88,6 +92,8 @@ const store = {
   auditLog: loadTable(FILES.auditLog),
   verificationFeedback: loadTable(FILES.verificationFeedback),
   withdrawals: loadTable(FILES.withdrawals),
+  savedCoupons: loadTable(FILES.savedCoupons),
+  activityEvents: loadTable(FILES.activityEvents),
 
   // Rebuild the in-process email index from persisted rows so lookups and
   // the duplicate check work across restarts (the index itself is not
@@ -428,6 +434,83 @@ const store = {
       const coupon = this.couponById(order.couponId);
       return coupon && coupon.codeHash === codeHash;
     });
+  },
+
+  // --- saved_coupons (mirrors public.saved_coupons; buyer bookmarks) ---
+  saveCoupon(buyerId, couponId) {
+    // unique (buyer_id, coupon_id): idempotent, no duplicate row
+    const existing = this.savedCouponFor(buyerId, couponId);
+    if (existing) return existing;
+    const id = nextSeq('svd');
+    const row = {
+      id,
+      buyerId,
+      couponId: Number(couponId),
+      savedAt: new Date().toISOString(),
+    };
+    store.savedCoupons.rows[String(id)] = row;
+    this.persist('savedCoupons');
+    return row;
+  },
+  savedCouponFor(buyerId, couponId) {
+    return (
+      Object.values(store.savedCoupons.rows).find(
+        (r) => r.buyerId === buyerId && Number(r.couponId) === Number(couponId)
+      ) || null
+    );
+  },
+  savedCouponsFor(buyerId) {
+    return Object.values(store.savedCoupons.rows).filter((r) => r.buyerId === buyerId);
+  },
+  unsaveCoupon(buyerId, couponId) {
+    const row = this.savedCouponFor(buyerId, couponId);
+    if (!row) return false;
+    delete store.savedCoupons.rows[String(row.id)];
+    this.persist('savedCoupons');
+    return true;
+  },
+
+  // --- activity_events (append-only buyer feed) ---
+  logActivity(fields) {
+    const id = nextSeq('act');
+    const row = {
+      id,
+      buyerId: fields.buyerId,
+      kind: fields.kind,
+      couponId: fields.couponId != null ? Number(fields.couponId) : null,
+      merchantId: fields.merchantId != null ? Number(fields.merchantId) : null,
+      metadata: fields.metadata || {},
+      createdAt: new Date().toISOString(),
+    };
+    store.activityEvents.rows[String(id)] = row;
+    this.persist('activityEvents');
+    return row;
+  },
+  activitiesFor(buyerId, kind) {
+    const rows = Object.values(store.activityEvents.rows).filter(
+      (r) => r.buyerId === buyerId && (!kind || r.kind === kind)
+    );
+    return rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  },
+
+  // --- dashboard summary (aggregates for the buyer dashboard) ---
+  dashboardSummary(buyerId) {
+    const orders = this.ordersForBuyer(buyerId);
+    const paid = orders.filter((o) => o.status === 'paid');
+    const spend = paid.reduce((sum, o) => sum + o.amount, 0);
+    const savedCount = this.savedCouponsFor(buyerId).length;
+    const byKind = {};
+    for (const k of ['viewed', 'copied', 'redeemed', 'saved', 'purchased']) byKind[k] = 0;
+    for (const r of Object.values(store.activityEvents.rows)) {
+      if (r.buyerId === buyerId && byKind[r.kind] != null) byKind[r.kind] += 1;
+    }
+    return {
+      orders: orders.length,
+      paidOrders: paid.length,
+      spendPaise: spend,
+      savedCoupons: savedCount,
+      activityByKind: byKind,
+    };
   },
 
   emailHash: (email) =>

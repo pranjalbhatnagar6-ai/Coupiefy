@@ -82,10 +82,18 @@ export interface SessionUser {
   id: string;
   email: string;
   fullName: string | null;
+  phone: string | null;
+  avatarUrl: string | null;
   role: string;
   status: string;
   emailConfirmed: boolean;
   createdAt: string | null;
+}
+
+export interface ProfilePatch {
+  fullName?: string;
+  phone?: string | null;
+  avatarUrl?: string | null;
 }
 
 export interface LoginResult {
@@ -199,6 +207,107 @@ export function logout(): Promise<void> {
 
 export function me(): Promise<{ user: SessionUser; adapter: string }> {
   return request<{ user: SessionUser; adapter: string }>('/api/auth/me', undefined, true);
+}
+
+/** The user row the backend returns after a profile patch (no token, no email). */
+export interface ProfileInfo {
+  fullName: string | null;
+  phone: string | null;
+  avatarUrl: string | null;
+  role: string;
+  status: string;
+  emailConfirmed: boolean;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export function patchProfile(patch: ProfilePatch): Promise<{ user: ProfileInfo }> {
+  return request<{ user: ProfileInfo }>('/api/auth/me', {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  }, true);
+}
+
+export function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  return request<{ message: string }>('/api/auth/change-password', {
+    method: 'POST',
+    body: JSON.stringify({ currentPassword, newPassword }),
+  }, true).then(() => undefined);
+}
+
+export function deleteAccount(): Promise<void> {
+  return request<{ message: string }>('/api/auth/me', { method: 'DELETE' }, true).then(
+    () => undefined,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Account experience: saved coupons, activity, dashboard summary
+// ---------------------------------------------------------------------------
+
+/** A saved-coupon row enriched with its coupon + merchant (backend `GET /api/buyer/saved`). */
+export interface SavedCoupon {
+  id: string;
+  buyerId: string;
+  couponId: string | number;
+  savedAt: string;
+  coupon: CouponPublic | null;
+  merchant: { id: number; name: string | null } | null;
+}
+
+/** One activity feed entry (backend `GET /api/buyer/activity`). */
+export interface ActivityEvent {
+  id: string;
+  buyerId: string;
+  kind: 'viewed' | 'copied' | 'redeemed' | 'saved' | 'purchased';
+  couponId: string | number | null;
+  merchantId: number | null;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+  coupon: CouponPublic | null;
+  merchant: { id: number; name: string | null } | null;
+}
+
+/** Aggregates for the user dashboard (backend `GET /api/buyer/dashboard/summary`). */
+export interface DashboardSummary {
+  orders: number;
+  paidOrders: number;
+  spendPaise: number;
+  savedCoupons: number;
+  activityByKind: Record<'viewed' | 'copied' | 'redeemed' | 'saved' | 'purchased', number>;
+}
+
+export function listSavedCoupons(): Promise<SavedCoupon[]> {
+  return request<SavedCoupon[]>('/api/buyer/saved', undefined, true);
+}
+
+export function saveCoupon(couponId: string | number): Promise<SavedCoupon> {
+  return request<SavedCoupon>(
+    '/api/buyer/saved',
+    { method: 'POST', body: JSON.stringify({ couponId }) },
+    true,
+  );
+}
+
+export function unsaveCoupon(couponId: string | number): Promise<void> {
+  return request<void>(`/api/buyer/saved/${couponId}`, { method: 'DELETE' }, true).then(
+    () => undefined,
+  );
+}
+
+export function listActivity(params?: {
+  kind?: ActivityEvent['kind'] | string;
+  limit?: number;
+}): Promise<ActivityEvent[]> {
+  const qs = new URLSearchParams();
+  if (params?.kind) qs.set('kind', params.kind);
+  if (params?.limit != null) qs.set('limit', String(params.limit));
+  const suffix = qs.size > 0 ? `?${qs.toString()}` : '';
+  return request<ActivityEvent[]>(`/api/buyer/activity${suffix}`, undefined, true);
+}
+
+export function dashboardSummary(): Promise<DashboardSummary> {
+  return request<DashboardSummary>('/api/buyer/dashboard/summary', undefined, true);
 }
 
 // ---------------------------------------------------------------------------
@@ -444,6 +553,12 @@ export function describeApiError(err: unknown): string {
     switch (err.code) {
       case 'invalid_credentials':
         return 'Incorrect email or password.';
+      case 'password_not_supported':
+        return 'This account signs in with Google, so there is no password to change.';
+      case 'internal_error':
+        return 'Something went wrong on our side. Please try again.';
+      case 'not_found':
+        return 'That item could not be found.';
       case 'invalid_input':
         return err.detail ?? 'Please check the details you entered.';
       case 'rate_limited':

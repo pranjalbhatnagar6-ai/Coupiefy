@@ -298,6 +298,33 @@ const memory = {
     return publicUser(user);
   },
 
+  async changePassword({ userId, currentPassword, newPassword }) {
+    assertPassword(newPassword);
+    const user = store.userById(userId);
+    if (!user) throw unauthorized('unknown user', 'user_not_found');
+    if (!user.passwordHash || user.passwordHash === 'google:none') {
+      throw badRequest('this account uses Google sign-in; no password to change', 'password_not_supported');
+    }
+    const [salt, hash] = user.passwordHash.split(':');
+    const ok =
+      crypto.createHash('sha256').update(salt + (typeof currentPassword === 'string' ? currentPassword : '')).digest('hex') ===
+      hash;
+    if (!ok) throw unauthorized('current password is incorrect', 'invalid_credentials');
+    const newSalt = crypto.randomBytes(16).toString('hex');
+    const passwordHash = newSalt + ':' + crypto.createHash('sha256').update(newSalt + newPassword).digest('hex');
+    const updated = store.updateUser(user.id, { passwordHash });
+    store.deleteSession(user.id);
+    return publicUser(updated);
+  },
+
+  async deleteAccount({ userId }) {
+    const user = store.userById(userId);
+    if (!user) throw unauthorized('unknown user', 'user_not_found');
+    store.updateUser(user.id, { status: 'deleted' });
+    store.deleteSession(user.id);
+    return { deleted: true };
+  },
+
   async adminUser() {
     const u = store.userByEmail(env.ADMIN_EMAIL);
     return u ? publicUser(u) : null;
@@ -325,6 +352,8 @@ function publicUser(user) {
     id: user.id,
     email: user.email,
     fullName: user.fullName,
+    phone: user.phone ?? null,
+    avatarUrl: user.avatarUrl ?? null,
     role: user.role,
     status: user.status,
     emailConfirmed: user.emailConfirmed,
@@ -636,6 +665,40 @@ const supabase = {
     return user;
   },
 
+  async changePassword({ userId, currentPassword, newPassword }) {
+    assertPassword(newPassword);
+    const sb = this.client();
+    // Current-password check: Supabase's admin API cannot verify a
+    // password directly, so mirror the memory adapter's check via the
+    // password flow: sign-in with the current password must succeed.
+    const profile = await this.loadUser(userId, null);
+    if (!profile || profile.role === undefined) throw notFoundUser();
+    if (!profile.email) throw notFoundUser();
+    const { error } = await sb.auth.signInWithPassword({ email: profile.email, password: currentPassword });
+    if (error) {
+      // Google-only accounts (no password) and wrong passwords both fail
+      // here; distinguish them so the UI can offer "use Google instead".
+      if (/invalid|password/i.test(String(error.message))) {
+        throw unauthorized('current password is incorrect', 'invalid_credentials');
+      }
+      throw serviceUnavailable('auth provider error: ' + error.message);
+    }
+    const { error: upErr } = await sb.auth.admin.updateUserById(userId, { password: newPassword });
+    if (upErr) throw serviceUnavailable('auth provider error: ' + upErr.message);
+    return { passwordChanged: true };
+  },
+
+  async deleteAccount({ userId }) {
+    const sb = this.client();
+    // Mark the profile row deleted first, then remove the auth identity;
+    // the users PK reference to auth.users cascades away the row.
+    const { error: pErr } = await sb.from('users').update({ status: 'deleted' }).eq('id', userId);
+    if (pErr) throw serviceUnavailable('users table error: ' + pErr.message);
+    const { error: dErr } = await sb.auth.admin.deleteUser(userId);
+    if (dErr) throw serviceUnavailable('auth provider error: ' + dErr.message);
+    return { deleted: true };
+  },
+
   async adminUser() {
     const sb = this.client();
     const { data, error } = await sb.from('users').select().eq('email', env.ADMIN_EMAIL).maybeSingle();
@@ -694,6 +757,8 @@ function mapSupabaseUser(authUser) {
     id: authUser.id,
     email: authUser.email,
     fullName: (authUser.user_metadata || {}).fullName || null,
+    phone: null,
+    avatarUrl: (authUser.user_metadata || {}).avatarUrl || null,
     role: 'user',
     status: 'active',
     emailConfirmed: Boolean(authUser.email_confirmed_at),
@@ -706,6 +771,8 @@ function mapProfileRow(row) {
     id: row.id,
     email: row.email,
     fullName: row.full_name,
+    phone: row.phone ?? null,
+    avatarUrl: row.avatar_url ?? null,
     role: row.role,
     status: row.status,
     emailConfirmed: Boolean(row.email_confirmed_at),

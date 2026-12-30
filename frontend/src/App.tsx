@@ -18,6 +18,9 @@ import CreateCouponPage from './pages/CreateCouponPage';
 import CouponDetailPage from './pages/CouponDetailPage';
 import CouponBuyPage from './pages/CouponBuyPage';
 import MyOrdersPage from './pages/MyOrdersPage';
+import MyActivityPage from './pages/MyActivityPage';
+import MyProfilePage from './pages/MyProfilePage';
+import SavedCouponsPage from './pages/SavedCouponsPage';
 import OrderDetailPage from './pages/OrderDetailPage';
 import AdminPage from './pages/AdminPage';
 import AdminVerifyPage from './pages/AdminVerifyPage';
@@ -68,7 +71,7 @@ function AdminRoute({ children }: { children: ReactNode }) {
 
 /**
  * Phase 2 route table (TASK 4). Auth guards wired to the session provider:
- * - /dashboard, /coupons/create, /my-orders, /orders/:id  → ProtectedRoute
+ * - /dashboard, /coupons/create, /my-orders, /activity, /orders/:id → ProtectedRoute
  * - /admin, /admin/coupons/:id/verify                     → AdminRoute
  * - /verify-otp, /forgot-password                          → public flows
  */
@@ -151,6 +154,30 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <MyOrdersPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'activity',
+        element: (
+          <ProtectedRoute>
+            <MyActivityPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'profile',
+        element: (
+          <ProtectedRoute>
+            <MyProfilePage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'saved-coupons',
+        element: (
+          <ProtectedRoute>
+            <SavedCouponsPage />
           </ProtectedRoute>
         ),
       },

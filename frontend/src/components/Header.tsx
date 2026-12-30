@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from '../lib/session';
+import { getInitials } from '../lib/initials';
 
 /**
  * "Coupons" routes to the Explore Coupons page (/coupons); the remaining
@@ -19,6 +20,7 @@ const SECTION_LINKS: SectionLink[] = [
 
 const MUTUAL_LINKS = [
   { label: 'My Orders', to: '/my-orders' },
+  { label: 'My Activity', to: '/activity' },
   { label: 'Create Coupon', to: '/coupons/create' },
   { label: 'Dashboard', to: '/dashboard' },
 ];
@@ -152,19 +154,16 @@ export default function Header() {
 
           {status === 'authenticated' && user && (
             <div className="hidden items-center gap-gutter-md sm:flex">
+              {/* Stitch reference pill: 28px initials disc + full name. */}
               <Link
                 to="/dashboard"
-                className="font-label text-label-md text-on-surface-dark-muted transition duration-state-change hover:text-on-surface-dark"
+                className="inline-flex items-center gap-2 rounded-full bg-surface pl-1.5 pr-3.5 py-1 font-label text-label-md text-on-surface transition duration-state-change hover:opacity-90"
               >
-                {user.fullName || user.email}
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary font-label text-label-sm text-on-primary">
+                  {getInitials(user.fullName || user.email)}
+                </span>
+                <span>{user.fullName || user.email}</span>
               </Link>
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="font-label text-label-md text-on-surface-dark-muted transition duration-state-change hover:text-on-surface-dark"
-              >
-                Sign out
-              </button>
             </div>
           )}
 

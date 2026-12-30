@@ -6,15 +6,16 @@
  * This environment has no local Postgres/Supabase CLI, so RLS cannot be
  * exercised against a real engine. What this script proves locally:
  *
- *   1. APPLY — every statement of supabase/migrations/0001_baseline.sql
- *      executes under pg-mem (DDL + FK syntax + seed data all valid),
- *      against a stub `auth.users` table that stands in for the Supabase
- *      Auth schema.
+ *   1. APPLY — every statement of supabase/migrations/0001_baseline.sql and
+ *      0002_saved_activity_profile.sql executes under pg-mem (DDL + FK syntax
+ *      + seed data all valid), against a stub `auth.users` table that stands
+ *      in for the Supabase Auth schema.
  *   2. RLS (static) — the migration text enables AND forces row-level
- *      security on all 11 public tables. A real RLS check must still run
+ *      security on all 13 public tables. A real RLS check must still run
  *      against Supabase after the project is created (recorded in
  *      docs/MEMORY.md).
- *   3. REVERT — 0001_baseline_down.sql drops every table cleanly.
+ *   3. REVERT — 0002_saved_activity_profile_down.sql then
+ *      0001_baseline_down.sql drop every table cleanly.
  *
  * Any failure exits non-zero.
  */
@@ -25,10 +26,16 @@ const path = require('node:path');
 const { newDb } = require('pg-mem');
 
 const MIG_DIR = path.join(__dirname, '..', '..', 'supabase', 'migrations');
-const UP = path.join(MIG_DIR, '0001_baseline.sql');
-const DOWN = path.join(MIG_DIR, '0001_baseline_down.sql');
+const UP = [
+  path.join(MIG_DIR, '0001_baseline.sql'),
+  path.join(MIG_DIR, '0002_saved_activity_profile.sql'),
+];
+const DOWN = [
+  path.join(MIG_DIR, '0002_saved_activity_profile_down.sql'),
+  path.join(MIG_DIR, '0001_baseline_down.sql'),
+];
 
-/** All 11 public tables the baseline creates (RLS must be ON+forced). */
+/** All 13 public tables the migrations create (RLS must be ON+forced). */
 const TABLES = [
   'users',
   'categories',
@@ -41,6 +48,8 @@ const TABLES = [
   'audit_log',
   'verification_feedback',
   'otp_codes',
+  'saved_coupons',
+  'activity_events',
 ];
 
 let failures = 0;
@@ -88,7 +97,7 @@ function runStatements(pg, sqlFile) {
 }
 
 function main() {
-  const upSql = fs.readFileSync(UP, 'utf8');
+  const upSql = UP.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
   const db = newDb();
   const pg = db.public; // schema handle: .query(), .listTables(), .getTable()
 
@@ -96,15 +105,26 @@ function main() {
   pg.query('create schema auth');
   pg.query('create table auth.users (id uuid primary key, email text)');
 
-  // ---- 1. APPLY ---------------------------------------------------------
-  console.log('apply: ' + path.relative(process.cwd(), UP));
-  const up = runStatements(pg, UP);
+  // ---- 1. APPLY (in migration order) --------------------------------------
+  let totalOk = 0;
+  let totalSkipped = 0;
+  let totalFailed = 0;
+  const allErrors = [];
+  for (const file of UP) {
+    console.log('apply: ' + path.relative(process.cwd(), file));
+    const up = runStatements(pg, file);
+    totalOk += up.ok;
+    totalSkipped += up.skipped;
+    totalFailed += up.failed;
+    allErrors.push(...up.errors);
+    check('up-migration applied', up.failed === 0, `${up.ok} statements ok`);
+  }
   check(
-    'up-migration applied',
-    up.failed === 0,
-    `${up.ok} statements ok, ${up.skipped} RLS alters deferred to Supabase`
+    'all up-migrations applied',
+    totalFailed === 0,
+    `${totalOk} statements ok, ${totalSkipped} RLS alters deferred to Supabase`
   );
-  for (const e of up.errors) {
+  for (const e of allErrors) {
     console.error('    ' + e);
   }
 
@@ -139,22 +159,32 @@ function main() {
     check(`public.${t} RLS enabled+forced (in migration text)`, enabled && forced);
   }
 
-  // ---- 3. REVERT -----------------------------------------------------------
-  console.log('revert: ' + path.relative(process.cwd(), DOWN));
-  const down = runStatements(pg, DOWN);
+  // ---- 3. REVERT (reverse migration order) --------------------------------
+  let downFailed = 0;
+  let downOk = 0;
+  let downSkipped = 0;
+  const downErrors = [];
+  for (const file of DOWN) {
+    console.log('revert: ' + path.relative(process.cwd(), file));
+    const down = runStatements(pg, file);
+    downFailed += down.failed;
+    downOk += down.ok;
+    downSkipped += down.skipped;
+    downErrors.push(...down.errors);
+  }
   check(
-    'down-migration applied',
-    down.failed === 0,
-    `${down.ok} statements ok, ${down.skipped} RLS alters deferred`
+    'down-migrations applied',
+    downFailed === 0,
+    `${downOk} statements ok, ${downSkipped} RLS alters deferred`
   );
-  for (const e of down.errors) {
+  for (const e of downErrors) {
     console.error('    ' + e);
   }
   const remaining = TABLES.filter(
     (t) => db.public.listTables().some((x) => x.name === t)
   );
   check(
-    'all 11 public tables dropped',
+    'all 13 public tables dropped',
     remaining.length === 0,
     remaining.length ? 'still present: ' + remaining.join(', ') : 'none remain'
   );
@@ -164,7 +194,7 @@ function main() {
     console.error(`\nG2 LOCAL: FAIL (${failures} check(s) failed)`);
     process.exit(1);
   }
-  console.log('\nG2 LOCAL: PASS (DDL applies+reverts under pg-mem; RLS text verified ON+FORCED on all 11 tables)');
+  console.log('\nG2 LOCAL: PASS (DDL applies+reverts under pg-mem; RLS text verified ON+FORCED on all 13 tables)');
   console.log(
     'note: actual RLS enforcement must be re-verified on the live Supabase project after creation'
   );

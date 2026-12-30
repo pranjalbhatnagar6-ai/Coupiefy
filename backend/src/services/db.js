@@ -4,7 +4,8 @@
  * Business data layer — one interface, two backends.
  *
  *   memory   -> services/memoryStore.js (JSON under .data-dev/, dev-only)
- *   supabase -> service-role client against the 11-table baseline schema
+ *   supabase -> service-role client against the baseline schema + the
+ *               0002 account-experience tables (13 public tables)
  *
  * Services (coupon/order/payment/earnings/audit) call ONLY this module so
  * they behave identically offline (N3–N6 on the memory adapter) and live
@@ -95,6 +96,52 @@ function mapCategory(r) {
     active: r.active,
     sortOrder: r.sort_order,
     createdAt: r.created_at,
+  };
+}
+
+function mapSavedCoupon(r) {
+  return {
+    id: r.id,
+    buyerId: r.buyer_id,
+    couponId: r.coupon_id,
+    savedAt: r.saved_at,
+  };
+}
+
+function mapActivityEvent(r) {
+  return {
+    id: r.id,
+    buyerId: r.buyer_id,
+    kind: r.kind,
+    couponId: r.coupon_id != null ? r.coupon_id : null,
+    merchantId: r.merchant_id != null ? r.merchant_id : null,
+    metadata: r.metadata || {},
+    createdAt: r.created_at,
+  };
+}
+
+/**
+ * Public, code-masked coupon shape for buyer-facing surfaces (saved list,
+ * activity feed, embedded coupons). Strips seller internals and encrypted
+ * code fields so no secret reaches the client. Accepts either a memory
+ * camelCase row or a mapped supabase row (both camelCase after mapCoupon).
+ */
+function publicCoupon(c) {
+  if (!c) return null;
+  return {
+    id: c.id,
+    title: c.title,
+    description: c.description || null,
+    discountType: c.discountType,
+    discountValue: c.discountValue,
+    originalValue: c.originalValue,
+    sellPrice: c.sellPrice,
+    minPurchase: c.minPurchase,
+    restrictions: c.restrictions || null,
+    applicableTo: c.applicableTo || null,
+    expiryAt: c.expiryAt,
+    status: c.status,
+    verificationStatus: c.verificationStatus || {},
   };
 }
 
@@ -219,7 +266,84 @@ const memory = {
   async failuresForCodeHashSince(codeHash, sinceMs) {
     return store.failuresForCodeHashSince(codeHash, sinceMs);
   },
+
+  // --- saved coupons (buyer bookmarks, enriched with coupon + merchant) ---
+  async listSavedForBuyer(buyerId) {
+    const rows = store.savedCouponsFor(buyerId);
+    const out = [];
+    for (const r of rows) {
+      const coupon = store.couponById(r.couponId);
+      if (!coupon) continue;
+      out.push({ ...r, coupon: publicCoupon(coupon), merchant: merchantFromStore(coupon.merchantId) });
+    }
+    out.sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+    return out;
+  },
+  async saveCouponForBuyer(buyerId, couponId) {
+    const coupon = store.couponById(couponId);
+    if (!coupon) return null;
+    const created = !store.savedCouponFor(buyerId, couponId);
+    const row = store.saveCoupon(buyerId, couponId);
+    return {
+      row: { ...row, coupon: publicCoupon(coupon), merchant: merchantFromStore(coupon.merchantId) },
+      created,
+    };
+  },
+  async unsaveCouponForBuyer(buyerId, couponId) {
+    return store.unsaveCoupon(buyerId, couponId);
+  },
+
+  // --- activity feed (append-only) ---
+  async logActivity(fields) {
+    return store.logActivity(fields);
+  },
+  async listActivityForBuyer(buyerId, { kind, limit = 50 } = {}) {
+    let rows = store.activitiesFor(buyerId, kind);
+    if (limit) rows = rows.slice(0, limit);
+    const out = [];
+    for (const r of rows) {
+      const coupon = r.couponId != null ? store.couponById(r.couponId) : null;
+      out.push({
+        ...r,
+        coupon: publicCoupon(coupon) || null,
+        merchant: r.merchantId != null ? merchantFromStore(r.merchantId) : null,
+      });
+    }
+    return out;
+  },
+
+  // --- buyer dashboard summary ---
+  async dashboardSummary(buyerId) {
+    return store.dashboardSummary(buyerId);
+  },
+
+  // --- user profile (memory adapter owns the users table) ---
+  async getUserProfile(userId) {
+    const row = store.userById(userId);
+    if (!row) return null;
+    return {
+      fullName: row.fullName,
+      phone: row.phone || null,
+      avatarUrl: row.avatarUrl || null,
+      role: row.role,
+      status: row.status,
+      emailConfirmed: !!row.emailConfirmed,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+    };
+  },
+  async updateUserProfile(userId, patch) {
+    const row = store.updateUser(userId, patch);
+    if (!row) return null;
+    return this.getUserProfile(userId);
+  },
 };
+
+function merchantFromStore(merchantId) {
+  if (merchantId == null) return null;
+  const m = Object.values(store.merchants.rows).find((x) => x.id === Number(merchantId));
+  return m ? mapMerchant(m) : null;
+}
 
 /* ---- supabase implementation (service-role, RLS bypass) ------------- */
 
@@ -523,6 +647,139 @@ const supabaseImpl = {
       if (coupon && coupon.codeHash === codeHash) out.push(f);
     }
     return out;
+  },
+
+  // --- saved coupons (buyer bookmarks, enriched with coupon + merchant) ---
+  async listSavedForBuyer(buyerId) {
+    const { data, error } = await sb()
+      .from('saved_coupons')
+      .select('*, coupon:coupons(*), merchant:merchants(*)')
+      .eq('buyer_id', buyerId)
+      .order('saved_at', { ascending: false });
+    if (error) throw serviceUnavailable('saved_coupons error: ' + error.message);
+    return (data || []).map((r) => ({
+      ...mapSavedCoupon(r),
+      coupon: r.coupon ? publicCoupon(mapCoupon(r.coupon)) : null,
+      merchant: r.merchant ? mapMerchant(r.merchant) : null,
+    }));
+  },
+  async saveCouponForBuyer(buyerId, couponId) {
+    const { data: existing } = await sb()
+      .from('saved_coupons')
+      .select('id')
+      .eq('buyer_id', buyerId)
+      .eq('coupon_id', Number(couponId))
+      .maybeSingle();
+    const created = !existing;
+    const { data, error } = await sb()
+      .from('saved_coupons')
+      .upsert({ buyer_id: buyerId, coupon_id: Number(couponId) }, { onConflict: 'buyer_id,coupon_id', ignore: true })
+      .select('*, coupon:coupons(*), merchant:merchants(*)')
+      .maybeSingle();
+    if (error) throw serviceUnavailable('saved_coupons error: ' + error.message);
+    if (!data) return null;
+    return {
+      row: {
+        ...mapSavedCoupon(data),
+        coupon: data.coupon ? publicCoupon(mapCoupon(data.coupon)) : null,
+        merchant: data.merchant ? mapMerchant(data.merchant) : null,
+      },
+      created,
+    };
+  },
+  async unsaveCouponForBuyer(buyerId, couponId) {
+    const { error } = await sb()
+      .from('saved_coupons')
+      .delete()
+      .eq('buyer_id', buyerId)
+      .eq('coupon_id', Number(couponId));
+    if (error) throw serviceUnavailable('saved_coupons error: ' + error.message);
+    return true;
+  },
+
+  // --- activity feed (append-only) ---
+  async logActivity(fields) {
+    const { data, error } = await sb().from('activity_events').insert({
+      buyer_id: fields.buyerId,
+      kind: fields.kind,
+      coupon_id: fields.couponId != null ? Number(fields.couponId) : null,
+      merchant_id: fields.merchantId != null ? Number(fields.merchantId) : null,
+      metadata: fields.metadata || {},
+      created_at: new Date().toISOString(),
+    })
+      .select('*')
+      .single();
+    if (error) throw serviceUnavailable('activity_events error: ' + error.message);
+    return mapActivityEvent(data);
+  },
+  async listActivityForBuyer(buyerId, { kind, limit = 50 } = {}) {
+    let q = sb().from('activity_events').select('*, coupon:coupons(*), merchant:merchants(*)').eq('buyer_id', buyerId);
+    if (kind) q = q.eq('kind', kind);
+    q = q.order('created_at', { ascending: false }).limit(limit);
+    const { data, error } = await q;
+    if (error) throw serviceUnavailable('activity_events error: ' + error.message);
+    return (data || []).map((r) => ({
+      ...mapActivityEvent(r),
+      coupon: r.coupon ? publicCoupon(mapCoupon(r.coupon)) : null,
+      merchant: r.merchant ? mapMerchant(r.merchant) : null,
+    }));
+  },
+
+  // --- buyer dashboard summary ---
+  async dashboardSummary(buyerId) {
+    const [ordersRes, savedRes, actRes] = await Promise.all([
+      sb().from('orders').select('id, status, amount').eq('buyer_id', buyerId),
+      sb().from('saved_coupons').select('id').eq('buyer_id', buyerId),
+      sb().from('activity_events').select('kind').eq('buyer_id', buyerId),
+    ]);
+    if (ordersRes.error) throw serviceUnavailable('orders error: ' + ordersRes.error.message);
+    if (savedRes.error) throw serviceUnavailable('saved_coupons error: ' + savedRes.error.message);
+    if (actRes.error) throw serviceUnavailable('activity_events error: ' + actRes.error.message);
+    const orders = ordersRes.data || [];
+    const paid = orders.filter((o) => o.status === 'paid');
+    const byKind = {};
+    for (const k of ['viewed', 'copied', 'redeemed', 'saved', 'purchased']) byKind[k] = 0;
+    for (const r of actRes.data || []) if (byKind[r.kind] != null) byKind[r.kind] += 1;
+    return {
+      orders: orders.length,
+      paidOrders: paid.length,
+      spendPaise: paid.reduce((sum, o) => sum + o.amount, 0),
+      savedCoupons: (savedRes.data || []).length,
+      activityByKind: byKind,
+    };
+  },
+
+  // --- user profile (service-role writes; RLS bypass is backend-only) ---
+  async getUserProfile(userId) {
+    const { data, error } = await sb().from('users').select('*').eq('id', userId).maybeSingle();
+    if (error) throw serviceUnavailable('users error: ' + error.message);
+    if (!data) return null;
+    return {
+      fullName: data.full_name,
+      phone: data.phone || null,
+      avatarUrl: data.avatar_url || null,
+      role: data.role,
+      status: data.status,
+      emailConfirmed: !!data.email_confirmed_at,
+      createdAt: data.created_at,
+      updatedAt: data.updated_at,
+    };
+  },
+  async updateUserProfile(userId, patch) {
+    const fields = {};
+    if (patch.fullName != null) fields.full_name = patch.fullName;
+    if (patch.phone != null) fields.phone = patch.phone;
+    if (patch.avatarUrl != null) fields.avatar_url = patch.avatarUrl;
+    fields.updated_at = new Date().toISOString();
+    const { data, error } = await sb()
+      .from('users')
+      .update(fields)
+      .eq('id', userId)
+      .select('*')
+      .maybeSingle();
+    if (error) throw serviceUnavailable('users error: ' + error.message);
+    if (!data) return null;
+    return this.getUserProfile(userId);
   },
 };
 

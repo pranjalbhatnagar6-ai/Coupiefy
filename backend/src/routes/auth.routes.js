@@ -25,6 +25,7 @@
 const express = require('express');
 const env = require('../config/env');
 const { getAdapter } = require('../services/authService');
+const { getDb } = require('../services/db');
 const { createLimiter } = require('../middleware/rateLimiter');
 const { wrap } = require('../middleware/asyncHandler');
 const { verifyToken } = require('../middleware/verifyToken');
@@ -52,6 +53,8 @@ const accountIssueLimiter = createLimiter({ windowMs: 60_000, max: 4, namespace:
 const accountLoginLimiter = createLimiter({ windowMs: 600_000, max: 5, namespace: 'account' });
 /** 25 logins per 10 minutes per IP (coarse DoS brake). */
 const ipLoginLimiter = createLimiter({ windowMs: 600_000, max: 25, namespace: 'ip' });
+/** 4 password changes per 10 minutes per account (brute-force brake). */
+const accountPasswordLimiter = createLimiter({ windowMs: 600_000, max: 4, namespace: 'account' });
 
 function validateOtpIssuance(req) {
   const { email } = req.body || {};
@@ -200,6 +203,76 @@ router.get('/me', verifyToken, wrap(async (req, res) => {
   const me = await adapter.me({ userId: req.auth.userId });
   res.json({ user: me, adapter: env.AUTH_ADAPTER });
 }));
+
+// PATCH /api/auth/me ------------------------------------------------------
+// Update the caller's profile fields: fullName / phone / avatarUrl.
+router.patch('/me', verifyToken, wrap(async (req, res) => {
+  const body = req.body || {};
+  const patch = {};
+  if (body.fullName !== undefined) {
+    if (typeof body.fullName !== 'string' || body.fullName.trim().length < 1 || body.fullName.trim().length > 120) {
+      throw badRequest('fullName must be 1-120 characters');
+    }
+    patch.fullName = body.fullName.trim();
+  }
+  if (body.phone !== undefined) {
+    const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+    if (phone.length !== 0 && !/^[+\d][\d\s\-()]{5,24}$/.test(phone)) {
+      throw badRequest('phone looks invalid');
+    }
+    patch.phone = phone.length ? phone : null;
+  }
+  if (body.avatarUrl !== undefined) {
+    const avatarUrl = typeof body.avatarUrl === 'string' ? body.avatarUrl.trim() : '';
+    if (avatarUrl.length > 0 && avatarUrl.length > 2048) {
+      throw badRequest('avatarUrl is too long');
+    }
+    patch.avatarUrl = avatarUrl.length ? avatarUrl : null;
+  }
+  if (Object.keys(patch).length === 0) {
+    throw badRequest('no profile fields to update');
+  }
+  const db = getDb();
+  const updated = await db.updateUserProfile(req.auth.userId, patch);
+  res.json({ user: updated });
+}));
+
+// POST /api/auth/change-password ----------------------------------------
+// Verified current password required (memory: hash check; supabase:
+// password sign-in check). Google-only accounts get 400 password_not_supported.
+router.post(
+  '/change-password',
+  verifyToken,
+  (req, res, next) => {
+    req.rateLimitKey = req.auth.userId;
+    accountPasswordLimiter(req, res, next);
+  },
+  wrap(async (req, res) => {
+    const { currentPassword, newPassword } = req.body || {};
+    if (typeof currentPassword !== 'string' || currentPassword.length === 0) {
+      throw badRequest('current password is required');
+    }
+    validatePassword(newPassword);
+    await adapter.changePassword({ userId: req.auth.userId, currentPassword, newPassword });
+    res.json({ message: 'password updated' });
+  })
+);
+
+// DELETE /api/auth/me -----------------------------------------------------
+// Soft-delete the account: profile row marked deleted, session dropped.
+// (Supabase adapter also removes the auth identity; data cascades.)
+router.delete(
+  '/me',
+  verifyToken,
+  (req, res, next) => {
+    req.rateLimitKey = req.auth.userId;
+    accountPasswordLimiter(req, res, next);
+  },
+  wrap(async (req, res) => {
+    await adapter.deleteAccount({ userId: req.auth.userId });
+    res.json({ message: 'account deleted' });
+  })
+);
 
 // GET /api/auth/google ------------------------------------------------------
 // Starts the Google OAuth flow: redirects the user to Google's consent

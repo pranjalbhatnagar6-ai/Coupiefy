@@ -54,6 +54,9 @@ export interface SessionContextValue {
   resetPassword(email: string, code: string, newPassword: string): Promise<void>;
   /** Clears local tokens and drops the server-side session. */
   logout(): Promise<void>;
+  /** Re-fetch the profile via GET /me (after a PATCH /api/auth/me) and update
+   * the session state. Throws ApiError if the token is no longer valid. */
+  refreshUser(): Promise<void>;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -123,6 +126,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     (input: { fullName?: string; email: string; password: string }) => apiSignup(input),
     [],
   );
+  const refreshUser = useCallback(async () => {
+    const res = await apiMe();
+    setUser(res.user);
+  }, []);
   const resendOtp = useCallback(
     async (email: string) => (await apiResendOtp(email)).devOtp,
     [],
@@ -152,8 +159,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       forgotPassword,
       resetPassword,
       logout,
+      refreshUser,
     }),
-    [status, user, login, loginWithGoogle, receiveGoogleTokens, signup, resendOtp, verifyOtp, forgotPassword, resetPassword, logout],
+    [status, user, login, loginWithGoogle, receiveGoogleTokens, signup, resendOtp, verifyOtp, forgotPassword, resetPassword, logout, refreshUser],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
