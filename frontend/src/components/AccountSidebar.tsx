@@ -9,7 +9,7 @@ import { getInitials } from '../lib/initials';
  * each account page with a different `active` item.
  */
 
-export type AccountNavKey = 'dashboard' | 'profile' | 'saved' | 'activity' | 'upload';
+export type AccountNavKey = 'dashboard' | 'profile' | 'saved' | 'activity' | 'upload' | 'earnings';
 
 function icon(paths: ReactNode) {
   return (
@@ -87,6 +87,18 @@ const NAV_ITEMS: {
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
         <polyline points="17 8 12 3 7 8" />
         <line x1="12" y1="3" x2="12" y2="15" />
+      </>,
+    ),
+  },
+  {
+    key: 'earnings',
+    label: 'My Earnings',
+    to: '/earnings',
+    svg: icon(
+      <>
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 7.5v9" />
+        <path d="M9.5 9.8c.5-1 1.4-1.3 2.5-1.3 1.4 0 2.3.6 2.3 1.6 0 2.3-4.6 1.3-4.6 3.6 0 1 .9 1.6 2.3 1.6 1.1 0 2-.4 2.5-1.4" />
       </>,
     ),
   },

@@ -15,6 +15,25 @@ function trimNumber(n: number): string {
   return String(Number(n.toFixed(2)));
 }
 
+/** "₹1,234.56" — integer paise → rupee display. Negative stays signed. */
+export function formatRupees(paise: number | null | undefined): string {
+  if (paise == null) return '—';
+  const sign = paise < 0 ? '-' : '';
+  const abs = Math.abs(paise) / 100;
+  return `${sign}₹${abs.toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+/** "₹50% OFF" style signed ledger amount: credits "+₹…", debits "−₹…". */
+export function formatSignedRupees(paise: number | null | undefined): string {
+  if (paise == null) return '—';
+  if (paise > 0) return `+${formatRupees(paise)}`;
+  if (paise < 0) return `−${formatRupees(Math.abs(paise))}`;
+  return formatRupees(0);
+}
+
 /** "50% OFF" (percent, basis points ÷ 100) or "₹5 OFF" (fixed, paise ÷ 100). */
 export function discountLabel(coupon: DiscountLike | null | undefined): string {
   if (!coupon) return '—';

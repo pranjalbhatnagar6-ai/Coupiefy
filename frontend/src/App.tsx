@@ -20,6 +20,7 @@ import CouponBuyPage from './pages/CouponBuyPage';
 import MyOrdersPage from './pages/MyOrdersPage';
 import MyActivityPage from './pages/MyActivityPage';
 import UploadCouponPage from './pages/UploadCouponPage';
+import MyEarningsPage from './pages/MyEarningsPage';
 import MyProfilePage from './pages/MyProfilePage';
 import SavedCouponsPage from './pages/SavedCouponsPage';
 import OrderDetailPage from './pages/OrderDetailPage';
@@ -171,6 +172,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <UploadCouponPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'earnings',
+        element: (
+          <ProtectedRoute>
+            <MyEarningsPage />
           </ProtectedRoute>
         ),
       },
