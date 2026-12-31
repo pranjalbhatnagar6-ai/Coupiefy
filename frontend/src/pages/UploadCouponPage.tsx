@@ -96,13 +96,13 @@ export default function UploadCouponPage() {
    *   - cashbackValue: 'percent' cashback = BASIS POINTS, 'flat' cashback = RUPEES
    * The form stores everything in rupees/percent; convert on the way out.
    */
-  const rupeesToPaise = (v?: number): number | undefined => {
+  const rupeesToPaise = (v?: number | null): number | undefined => {
     if (v == null) return undefined;
     const p = Math.round(v * 100);
     return p > 0 ? p : undefined;
   };
   /** Convert a form-stored percent number to basis points (30 → 3000). */
-  const percentToBps = (v?: number): number | undefined => {
+  const percentToBps = (v?: number | null): number | undefined => {
     if (v == null) return undefined;
     const bps = Math.round(v * 100);
     return bps > 0 ? bps : undefined;
@@ -572,7 +572,7 @@ export default function UploadCouponPage() {
             </label>
             <select
               id="eligibility"
-              value={formData.eligibility}
+              value={formData.eligibility ?? 'all_users'}
               onChange={(e) => handleChange('eligibility', e.target.value)}
               className="rounded border border-border bg-surface px-gutter-md py-2.5 font-body text-body-md text-on-surface focus:ring-2 focus:ring-accent/30 focus:outline-none"
             >
