@@ -416,122 +416,6 @@ export default function UploadCouponPage() {
             {errors.eligibility && <span className="font-body text-body-sm text-accent">{errors.eligibility}</span>}
           </div>
 
-          {/* Row 5: Coupon Code + Verify Button */}
-          <div className="grid gap-gutter-md sm:grid-cols-2">
-            <Input
-              id="code"
-              name="code"
-              label="Coupon Code"
-              placeholder="e.g., SAVE30"
-              value={formData.code as string || ''}
-              onChange={(e) => handleChange('code', e.target.value.toUpperCase())}
-              error={errors.code || verifyState.error}
-              className="font-code"
-            />
-            <div className="flex items-end">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={runVerify}
-                disabled={verifyState.status === 'loading' || !formData.code?.trim()}
-                className="w-full sm:w-auto"
-              >
-                {verifyState.status === 'loading' ? 'Verifying…' : 'Verify'}
-              </Button>
-            </div>
-          </div>
-
-          {/* Verification Result Panel */}
-          {verifyState.status === 'done' && verifyState.result && (
-            <div className="flex flex-col gap-gutter-md rounded-md border border-border bg-surface p-gutter-lg shadow-sm">
-              <div className="flex items-center gap-gutter-md">
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-label text-label-sm ${
-                    verifyState.result.status === 'verified'
-                      ? 'bg-verified-bg text-verified-text'
-                      : verifyState.result.status === 'under_review'
-                      ? 'bg-accent-tint text-accent-text'
-                      : 'bg-accent/10 text-accent-text'
-                  }`}
-                >
-                  {verifyState.result.status === 'verified' && (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M8 12l2 2 4-4" />
-                    </svg>
-                  )}
-                  {verifyState.result.status === 'under_review' && (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M12 8v4M12 16h.01" />
-                    </svg>
-                  )}
-                  {verifyState.result.status === 'rejected' && (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                      <circle cx="12" cy="12" r="10" />
-                      <line x1="15" y1="9" x2="9" y2="15" />
-                      <line x1="9" y1="9" x2="15" y2="15" />
-                    </svg>
-                  )}
-                  <span>
-                    {verifyState.result.status === 'verified'
-                      ? 'Verified'
-                      : verifyState.result.status === 'under_review'
-                      ? 'Pending Review'
-                      : 'Rejected'}
-                  </span>
-                </span>
-                {verifyState.result.method && (
-                  <span className="font-body text-body-sm text-on-surface-muted">({verifyState.result.method})</span>
-                )}
-              </div>
-
-              {verifyState.result.reasons.length > 0 && (
-                <div className="flex flex-col gap-gutter-xs text-on-surface-muted">
-                  {verifyState.result.reasons.map((r, i) => (
-                    <p key={i} className="font-body text-body-sm">• {r}</p>
-                  ))}
-                </div>
-              )}
-
-              {/* Pricing Breakdown */}
-              {verifyState.result.pricing && (
-                <div className="border-t border-border pt-gutter-md">
-                  <h3 className="font-title text-title-sm mb-gutter-md">Pricing Breakdown</h3>
-                  <div className="grid gap-gutter-sm sm:grid-cols-3">
-                    <div className="flex flex-col gap-gutter-xs">
-                      <span className="font-label text-label-sm text-on-surface-muted">Verified Usable Benefit</span>
-                      <span className="font-code text-body-md text-on-surface">{formatPaise(verifyState.result.pricing.verifiedUsableBenefitPaise)}</span>
-                    </div>
-                    <div className="flex flex-col gap-gutter-xs">
-                      <span className="font-label text-label-sm text-on-surface-muted">Max Price You Can Sell At</span>
-                      <span className="font-code text-body-md text-on-surface">{formatPaise(verifyState.result.pricing.maxSellPricePaise)}</span>
-                    </div>
-                    <div className="flex flex-col gap-gutter-xs">
-                      <span className="font-label text-label-sm text-on-surface-muted">Platform Cut (8%)</span>
-                      <span className="font-code text-body-md text-on-surface">{formatPaise(verifyState.result.pricing.commissionPaise)}</span>
-                    </div>
-                    <div className="sm:col-span-3 flex flex-col gap-gutter-xs">
-                      <span className="font-label text-label-sm text-on-surface-muted">Your Revenue (at max price)</span>
-                      <span className="font-code text-body-md text-verified-text">{formatPaise(verifyState.result.pricing.sellerRevenuePaise)}</span>
-                    </div>
-                  </div>
-                  {!verifyState.result.pricing.verifiable && (
-                    <p className="mt-2 font-body text-body-sm text-on-surface-muted">
-                      To get a verified max price, provide Minimum Purchase and "Upto" Max Discount for percentage coupons.
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
-          {verifyState.status === 'done' && verifyState.error && (
-            <div className="flex flex-col gap-gutter-sm rounded-md border border-accent/30 bg-accent-tint p-gutter-lg">
-              <p className="font-body text-body-sm text-accent-text">Verification failed: {verifyState.error}</p>
-            </div>
-          )}
-
           {/* Row 6: Expiry Date & Time */}
           <Input
             id="expiryAt"
@@ -674,6 +558,97 @@ export default function UploadCouponPage() {
             </div>
           </div>
 
+          {/* Verification Result Panel — lives under the calculation tiles */}
+          {verifyState.status === 'done' && verifyState.result && (
+            <div className="flex flex-col gap-gutter-md rounded-md border border-border bg-surface p-gutter-lg shadow-sm">
+              <div className="flex items-center gap-gutter-md">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-label text-label-sm ${
+                    verifyState.result.status === 'verified'
+                      ? 'bg-verified-bg text-verified-text'
+                      : verifyState.result.status === 'under_review'
+                      ? 'bg-accent-tint text-accent-text'
+                      : 'bg-accent/10 text-accent-text'
+                  }`}
+                >
+                  {verifyState.result.status === 'verified' && (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M8 12l2 2 4-4" />
+                    </svg>
+                  )}
+                  {verifyState.result.status === 'under_review' && (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M12 8v4M12 16h.01" />
+                    </svg>
+                  )}
+                  {verifyState.result.status === 'rejected' && (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="15" y1="9" x2="9" y2="15" />
+                      <line x1="9" y1="9" x2="15" y2="15" />
+                    </svg>
+                  )}
+                  <span>
+                    {verifyState.result.status === 'verified'
+                      ? 'Verified'
+                      : verifyState.result.status === 'under_review'
+                      ? 'Pending Review'
+                      : 'Rejected'}
+                  </span>
+                </span>
+                {verifyState.result.method && (
+                  <span className="font-body text-body-sm text-on-surface-muted">({verifyState.result.method})</span>
+                )}
+              </div>
+
+              {verifyState.result.reasons.length > 0 && (
+                <div className="flex flex-col gap-gutter-xs text-on-surface-muted">
+                  {verifyState.result.reasons.map((r, i) => (
+                    <p key={i} className="font-body text-body-sm">• {r}</p>
+                  ))}
+                </div>
+              )}
+
+              {/* Pricing Breakdown */}
+              {verifyState.result.pricing && (
+                <div className="border-t border-border pt-gutter-md">
+                  <h3 className="font-title text-title-sm mb-gutter-md">Pricing Breakdown</h3>
+                  <div className="grid gap-gutter-sm sm:grid-cols-3">
+                    <div className="flex flex-col gap-gutter-xs">
+                      <span className="font-label text-label-sm text-on-surface-muted">Verified Usable Benefit</span>
+                      <span className="font-code text-body-md text-on-surface">{formatPaise(verifyState.result.pricing.verifiedUsableBenefitPaise)}</span>
+                    </div>
+                    <div className="flex flex-col gap-gutter-xs">
+                      <span className="font-label text-label-sm text-on-surface-muted">Max Price You Can Sell At</span>
+                      <span className="font-code text-body-md text-on-surface">{formatPaise(verifyState.result.pricing.maxSellPricePaise)}</span>
+                    </div>
+                    <div className="flex flex-col gap-gutter-xs">
+                      <span className="font-label text-label-sm text-on-surface-muted">Platform Cut (8%)</span>
+                      <span className="font-code text-body-md text-on-surface">{formatPaise(verifyState.result.pricing.commissionPaise)}</span>
+                    </div>
+                    <div className="sm:col-span-3 flex flex-col gap-gutter-xs">
+                      <span className="font-label text-label-sm text-on-surface-muted">Your Revenue (at max price)</span>
+                      <span className="font-code text-body-md text-verified-text">{formatPaise(verifyState.result.pricing.sellerRevenuePaise)}</span>
+                    </div>
+                  </div>
+                  {!verifyState.result.pricing.verifiable && (
+                    <p className="mt-2 font-body text-body-sm text-on-surface-muted">
+                      To get a verified max price, provide Minimum Purchase and "Upto" Max Discount for percentage coupons.
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {verifyState.status === 'done' && verifyState.error && (
+            <div className="flex flex-col gap-gutter-sm rounded-md border border-accent/30 bg-accent-tint p-gutter-lg">
+              <p className="font-body text-body-sm text-accent-text">Verification failed: {verifyState.error}</p>
+            </div>
+          )}
+
           {/* Optional fields: restrictions, applicableTo */}
           <div className="grid gap-gutter-md sm:grid-cols-2">
             <Input
@@ -692,6 +667,31 @@ export default function UploadCouponPage() {
               value={formData.applicableTo as string || ''}
               onChange={(e) => handleChange('applicableTo', e.target.value)}
             />
+          </div>
+
+          {/* Coupon Code + Verify — last step before submit */}
+          <div className="grid gap-gutter-md sm:grid-cols-2">
+            <Input
+              id="code"
+              name="code"
+              label="Coupon Code"
+              placeholder="e.g., SAVE30"
+              value={formData.code as string || ''}
+              onChange={(e) => handleChange('code', e.target.value.toUpperCase())}
+              error={errors.code || verifyState.error}
+              className="font-code"
+            />
+            <div className="flex items-end">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={runVerify}
+                disabled={verifyState.status === 'loading' || !formData.code?.trim()}
+                className="w-full sm:w-auto"
+              >
+                {verifyState.status === 'loading' ? 'Verifying…' : 'Verify'}
+              </Button>
+            </div>
           </div>
 
           {/* Submit Button */}
