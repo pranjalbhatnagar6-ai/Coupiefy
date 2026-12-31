@@ -85,10 +85,31 @@ async function createDraft(req, res) {
       applicableTo,
       merchantId,
       expiryAt,
+      eligibility,
+      maxDiscount,
+      termsConditions,
+      evidenceImageUrl,
     } = req.body;
 
     if (!code || typeof code !== 'string') {
       throw new Error('coupon code is required');
+    }
+
+    // Screenshot guard: evidenceImageUrl arrives as a base64 data-URL inside the
+    // JSON body (100kb limit). Enforce the budget server-side with a clear error
+    // (the raw body-limit error would be an opaque 413). Stored privately —
+    // never included in public projections.
+    const MAX_EVIDENCE_CHARS = 60_000; // ≈45KB binary after base64 overhead
+    if (evidenceImageUrl != null) {
+      if (typeof evidenceImageUrl !== 'string') {
+        throw new Error('evidence image must be a data URL string');
+      }
+      if (evidenceImageUrl.length > MAX_EVIDENCE_CHARS) {
+        throw new Error('evidence image is too large (max ~45KB after encoding)');
+      }
+      if (evidenceImageUrl !== '' && !/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(evidenceImageUrl)) {
+        throw new Error('evidence image must be a base64 data URL (png/jpeg/webp/gif)');
+      }
     }
 
     // 1. AES-256-GCM encrypt the plaintext ONCE (captured only here).
@@ -105,7 +126,28 @@ async function createDraft(req, res) {
       throw new Error('duplicate: a coupon with this code already exists');
     }
 
-    // 4. Run the rule pipeline.
+    // 4. Compute verified usable benefit and max allowed selling price server-side
+//    via the shared pricing engine. Enforces the 70% cap; never assumes
+//    "UP TO" discount is guaranteed. If the benefit cannot be reliably derived
+//    (e.g. percent discount without a minimum purchase), the coupon is NOT
+//    hard-rejected on price — it flows to the pipeline which routes it to
+//    under_review (Pending Review) for manual approval of the price.
+const { computeSellerPricing, sellerRevenueFor } = require('../lib/sellerPricing');
+    const maxDiscountPaise = maxDiscount != null && Number(maxDiscount) > 0 ? Math.round(Number(maxDiscount)) : 0;
+    const minPurchasePaise = minPurchase != null && Number(minPurchase) > 0 ? Math.round(Number(minPurchase)) : 0;
+    const pricing = computeSellerPricing({
+      discountType,
+      discountValue: typeof discountValue === 'number' ? discountValue : 0,
+      maxDiscountPaise,
+      minPurchasePaise,
+    });
+    const sellPricePaise = paiseOf(sellPrice);
+    if (pricing.verifiable && sellPricePaise > pricing.maxSellPricePaise) {
+      throw new Error(`sellPrice exceeds the backend-approved maximum of ₹${Math.floor(pricing.maxSellPricePaise / 100)} (70% of verified usable benefit ₹${Math.floor(pricing.benefitPaise / 100)})`);
+    }
+    const { commissionPaise: commissionPaiseVal, sellerRevenuePaise } = sellerRevenueFor(sellPricePaise);
+
+    // 5. Run the rule pipeline.
     const pipelineResult = await runVerification({
       code,
       expiryAt,
@@ -120,7 +162,7 @@ async function createDraft(req, res) {
       existsFn: async (codeHash) => existing.length > 0,
     });
 
-    // 5. Map pipeline status → DB status per ARCHITECTURE §5:
+    // 6. Map pipeline status → DB status per ARCHITECTURE §5:
     //    verified   → status='verified'   (method='rules+api')
     //    under_review → status='under_review' (method='rules')
     //    rejected   → status='rejected'    (method='rules')
@@ -137,7 +179,7 @@ async function createDraft(req, res) {
       method = 'rules+api';
     }
 
-    // 6. Persist via the db service (memory or supabase).
+    // 7. Persist via the db service (memory or supabase) — include new fields.
     const coupon = await db.createCoupon({
       sellerId: user,
       merchantId: merchantIdNum,
@@ -149,7 +191,7 @@ async function createDraft(req, res) {
       discountType,
       discountValue,
       originalValue,
-      sellPrice: paiseOf(sellPrice),
+      sellPrice: sellPricePaise,
       minPurchase: minPurchase != null ? Number(minPurchase) : 0,
       restrictions,
       applicableTo,
@@ -157,20 +199,25 @@ async function createDraft(req, res) {
       status: dbStatus,
       verificationStatus: { method, reasons: pipelineResult.reasons },
       fraudFlags: {},
+      // New fields for the pricing engine and eligibility
+      eligibility: eligibility || null,
+      maxDiscount: maxDiscount != null ? Number(maxDiscount) : null,
+      termsConditions: termsConditions || null,
+      evidenceImageUrl: evidenceImageUrl || null,
     });
 
-    // 7. Audit the creation event — never log the plaintext code.
+    // 8. Audit the creation event — never log the plaintext code.
     const db2 = getDb();
     await db2.insertAuditLog({
       actorId: user,
       action: 'coupon_create',
       targetType: 'coupon',
       targetId: coupon.id,
-      payload: { method, status: dbStatus, reasonCount: pipelineResult.reasons.length },
+      payload: { method, status: dbStatus, reasonCount: pipelineResult.reasons.length, commissionPaise: commissionPaiseVal, sellerRevenuePaise },
       ip: req.ip,
     });
 
-    // 8. Respond: NO code field in the public projection.
+    // 9. Respond: NO code field in the public projection.
     return res.json({
       id: coupon.id,
       title: coupon.title,
@@ -185,6 +232,11 @@ async function createDraft(req, res) {
       expiryAt: coupon.expiryAt,
       status: coupon.status,
       verificationStatus: coupon.verificationStatus,
+      // Expose eligibility, maxDiscount, termsConditions, evidenceImageUrl to the owner (seller)
+      eligibility: coupon.eligibility,
+      maxDiscount: coupon.maxDiscount,
+      termsConditions: coupon.termsConditions,
+      evidenceImageUrl: coupon.evidenceImageUrl,
     });
   } catch (err) {
     if (err.message && err.message.startsWith('coupon code')) {
@@ -201,6 +253,18 @@ async function createDraft(req, res) {
     }
     if (err.message.startsWith('sellPrice must')) {
       const errObj = badRequest(err.message, 'invalid_sell_price');
+      return res.status(errObj.status).type('application/problem+json').json({
+        title: errObj.message, status: errObj.status, code: errObj.code, ...errObj.extra,
+      });
+    }
+    if (err.message.startsWith('evidence image')) {
+      const errObj = badRequest(err.message, 'invalid_evidence_image');
+      return res.status(errObj.status).type('application/problem+json').json({
+        title: errObj.message, status: errObj.status, code: errObj.code, ...errObj.extra,
+      });
+    }
+    if (err.message && err.message.includes('exceeds the backend-approved maximum')) {
+      const errObj = badRequest(err.message, 'sell_price_exceeds_maximum');
       return res.status(errObj.status).type('application/problem+json').json({
         title: errObj.message, status: errObj.status, code: errObj.code, ...errObj.extra,
       });

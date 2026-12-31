@@ -38,7 +38,7 @@ function formatPaise(paise) {
   };
 }
 
-/** 5% commission on a sell price in paise. Integer arithmetic, rounded down. */
+/** 5% commission on a sell price in paise. Integer arithmetic, rounded down. Used by payment.service. */
 function commissionPaise(sellPricePaise) {
   if (!Number.isSafeInteger(sellPricePaise) || sellPricePaise < 0) {
     throw new Error('commissionPaise expects a non-negative integer (paise)');
@@ -46,4 +46,49 @@ function commissionPaise(sellPricePaise) {
   return Math.floor((sellPricePaise * 5) / 100);
 }
 
-module.exports = { toPaise, formatPaise, commissionPaise };
+/** 8% commission on a sell price in paise. Integer arithmetic, rounded down. Used by seller pricing engine. */
+function sellerCommissionPaise(sellPricePaise) {
+  if (!Number.isSafeInteger(sellPricePaise) || sellPricePaise < 0) {
+    throw new Error('sellerCommissionPaise expects a non-negative integer (paise)');
+  }
+  return Math.floor((sellPricePaise * 8) / 100);
+}
+
+/**
+ * Calculate verified usable benefit in paise from discount details.
+ *
+ * - discountType: 'percent' | 'fixed'
+ * - discountValue: for 'percent' = basis points (0-10000); for 'fixed' = paise off
+ * - originalValuePaise: face value in paise
+ * - maxDiscountPaise: "Maximum Discount Amount" from form (paise), caps the actual benefit.
+ *                     0 or undefined = no cap (only face value limits fixed type).
+ *
+ * Returns the verified usable benefit amount in paise.
+ * Never assumes "UP TO" discount is guaranteed — applies maxDiscountPaise cap.
+ */
+function verifiedUsableBenefitPaise(discountType, discountValue, originalValuePaise, maxDiscountPaise) {
+  if (originalValuePaise <= 0) return 0;
+
+  if (discountType === 'percent') {
+    // discountValue is in basis points; maxDiscountPaise caps the resulting benefit in paise
+    const benefitBps = discountValue; // no bps cap here, cap is applied in paise after calculation
+    let benefitPaise = Math.floor(originalValuePaise * benefitBps / 10000);
+    if (maxDiscountPaise && maxDiscountPaise > 0) {
+      benefitPaise = Math.min(benefitPaise, maxDiscountPaise);
+    }
+    return benefitPaise;
+  }
+
+  if (discountType === 'fixed') {
+    // discountValue is the flat discount in paise; cap at face value and maxDiscountPaise
+    let benefitPaise = Math.min(discountValue, originalValuePaise);
+    if (maxDiscountPaise && maxDiscountPaise > 0) {
+      benefitPaise = Math.min(benefitPaise, maxDiscountPaise);
+    }
+    return benefitPaise;
+  }
+
+  return 0;
+}
+
+module.exports = { toPaise, formatPaise, commissionPaise, sellerCommissionPaise, verifiedUsableBenefitPaise };

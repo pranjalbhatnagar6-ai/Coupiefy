@@ -241,6 +241,10 @@ const store = {
       status: fields.status || 'pending',
       verificationStatus: fields.verificationStatus || {},
       fraudFlags: {},
+      // New fields for eligibility, max discount cap, and T&C
+      eligibility: fields.eligibility || null,
+      maxDiscount: fields.maxDiscount != null ? Number(fields.maxDiscount) : null,
+      termsConditions: fields.termsConditions || null,
       createdAt: now,
       updatedAt: now,
     };

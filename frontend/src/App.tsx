@@ -19,6 +19,7 @@ import CouponDetailPage from './pages/CouponDetailPage';
 import CouponBuyPage from './pages/CouponBuyPage';
 import MyOrdersPage from './pages/MyOrdersPage';
 import MyActivityPage from './pages/MyActivityPage';
+import UploadCouponPage from './pages/UploadCouponPage';
 import MyProfilePage from './pages/MyProfilePage';
 import SavedCouponsPage from './pages/SavedCouponsPage';
 import OrderDetailPage from './pages/OrderDetailPage';
@@ -162,6 +163,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <MyActivityPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'upload-coupon',
+        element: (
+          <ProtectedRoute>
+            <UploadCouponPage />
           </ProtectedRoute>
         ),
       },

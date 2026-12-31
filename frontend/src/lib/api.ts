@@ -361,6 +361,10 @@ export interface CreateSellerCouponInput {
   applicableTo?: string;
   merchantId?: string;
   expiryAt: string;
+  eligibility?: string | null;
+  maxDiscount?: number | null;
+  termsConditions?: string | null;
+  evidenceImageUrl?: string | null;
 }
 
 export interface Order {
@@ -472,6 +476,67 @@ export function editSellerCoupon(
 
 export function sellerEarnings(): Promise<unknown[]> {
   return request<unknown[]>('/api/seller/earnings', undefined, true);
+}
+
+export function sellerEarningsSummary(): Promise<{
+  totalEarned: number;
+  pendingEarnings: number;
+  completedSales: number;
+  transactionHistory: {
+    id: string;
+    type: 'sale_credit' | 'commission_debit' | 'refund';
+    amount: number;
+    description: string;
+    createdAt: string;
+  }[];
+}> {
+  return request<{
+    totalEarned: number;
+    pendingEarnings: number;
+    completedSales: number;
+    transactionHistory: {
+      id: string;
+      type: 'sale_credit' | 'commission_debit' | 'refund';
+      amount: number;
+      description: string;
+      createdAt: string;
+    }[];
+  }>('/api/seller/earnings/summary', undefined, true);
+}
+
+/** Live verification snapshot from POST /api/seller/coupons/verify.
+ * `pricing` is null when the coupon is rejected; its number fields are null
+ * when the benefit cannot be verified (e.g. percent discount without a
+ * minimum purchase). */
+export interface SellerCouponVerification {
+  status: 'verified' | 'under_review' | 'rejected';
+  reasonCode: string | null;
+  reasons: string[];
+  method: string;
+  pricing: {
+    verifiable: boolean;
+    verifiedUsableBenefitPaise: number | null;
+    maxSellPricePaise: number | null;
+    commissionPaise: number | null;
+    sellerRevenuePaise: number | null;
+  } | null;
+}
+
+export function verifySellerCoupon(input: {
+  code: string;
+  expiryAt?: string | null;
+  originalValue?: number;
+  discountType?: string;
+  discountValue?: number;
+  sellPrice?: number;
+  minPurchase?: number;
+  restrictions?: string | null;
+  maxDiscount?: number | null;
+}): Promise<SellerCouponVerification> {
+  return request<SellerCouponVerification>('/api/seller/coupons/verify', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  }, true);
 }
 
 export function requestWithdrawal(amount: number): Promise<unknown> {
@@ -600,6 +665,12 @@ export function describeApiError(err: unknown): string {
         return 'This order does not belong to you.';
       case 'invalid_signature':
         return 'We could not verify this payment. Please try again.';
+      case 'sell_price_exceeds_maximum':
+        return 'Sell price exceeds the backend-approved maximum. Check the coupon pricing.';
+      case 'duplicate_code':
+        return 'A coupon with this code already exists.';
+      case 'missing_code':
+        return 'Coupon code is required.';
       default:
         return err.title;
     }
