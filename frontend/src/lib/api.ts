@@ -320,13 +320,18 @@ export interface CouponPublic {
   description?: string | null;
   discountType: string;
   discountValue: number;
-  originalValue: number;
+  originalValue?: number | null;
   sellPrice: number;
   minPurchase?: number;
   restrictions?: string | null;
   applicableTo?: string | null;
   expiryAt: string;
   status: string;
+  discountValueType?: string | null;
+  cashbackValue?: number | null;
+  cashbackType?: string | null;
+  cashbackConditions?: string | null;
+  cashbackMax?: number | null;
   merchant?: { id: number; name: string | null } | null;
   verificationStatus?: Record<string, unknown>;
   fraudFlags?: Record<string, unknown>;
@@ -338,13 +343,18 @@ export interface SellerCoupon {
   description?: string | null;
   discountType: string;
   discountValue: number;
-  originalValue: number;
+  originalValue?: number | null;
   sellPrice: number;
   minPurchase?: number;
   restrictions?: string | null;
   applicableTo?: string | null;
   expiryAt: string;
   status: string;
+  discountValueType?: string | null;
+  cashbackValue?: number | null;
+  cashbackType?: string | null;
+  cashbackConditions?: string | null;
+  cashbackMax?: number | null;
   verificationStatus?: Record<string, unknown>;
 }
 
@@ -354,7 +364,7 @@ export interface CreateSellerCouponInput {
   description?: string;
   discountType: string;
   discountValue: number;
-  originalValue: number;
+  originalValue?: number | null;
   sellPrice: number;
   minPurchase?: number;
   restrictions?: string;
@@ -365,6 +375,16 @@ export interface CreateSellerCouponInput {
   maxDiscount?: number | null;
   termsConditions?: string | null;
   evidenceImageUrl?: string | null;
+  /** Instant-portion convention for 'combined' coupons: 'percent' (bps) | 'fixed' (paise). */
+  discountValueType?: 'percent' | 'fixed' | null;
+  /** Cashback value — paise when cashbackType is 'flat', basis points when 'percent'. */
+  cashbackValue?: number | null;
+  /** 'percent' | 'flat' */
+  cashbackType?: 'percent' | 'flat' | null;
+  /** Required non-empty for the cashback portion to count as verified. */
+  cashbackConditions?: string | null;
+  /** Optional paise cap on the cashback benefit. */
+  cashbackMax?: number | null;
 }
 
 export interface Order {
@@ -519,19 +539,27 @@ export interface SellerCouponVerification {
     maxSellPricePaise: number | null;
     commissionPaise: number | null;
     sellerRevenuePaise: number | null;
+    instantBenefitPaise: number | null;
+    cashbackBenefitPaise: number | null;
+    cashbackVerified: boolean;
   } | null;
 }
 
 export function verifySellerCoupon(input: {
   code: string;
   expiryAt?: string | null;
-  originalValue?: number;
+  originalValue?: number | null;
   discountType?: string;
   discountValue?: number;
   sellPrice?: number;
   minPurchase?: number;
   restrictions?: string | null;
   maxDiscount?: number | null;
+  discountValueType?: 'percent' | 'fixed' | null;
+  cashbackValue?: number | null;
+  cashbackType?: 'percent' | 'flat' | null;
+  cashbackConditions?: string | null;
+  cashbackMax?: number | null;
 }): Promise<SellerCouponVerification> {
   return request<SellerCouponVerification>('/api/seller/coupons/verify', {
     method: 'POST',

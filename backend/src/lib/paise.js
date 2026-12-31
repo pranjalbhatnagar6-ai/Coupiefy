@@ -46,12 +46,12 @@ function commissionPaise(sellPricePaise) {
   return Math.floor((sellPricePaise * 5) / 100);
 }
 
-/** 8% commission on a sell price in paise. Integer arithmetic, rounded down. Used by seller pricing engine. */
+/** 18% platform fee on a sell price in paise. Integer arithmetic, rounded down. Used by seller pricing engine. */
 function sellerCommissionPaise(sellPricePaise) {
   if (!Number.isSafeInteger(sellPricePaise) || sellPricePaise < 0) {
     throw new Error('sellerCommissionPaise expects a non-negative integer (paise)');
   }
-  return Math.floor((sellPricePaise * 8) / 100);
+  return Math.floor((sellPricePaise * 18) / 100);
 }
 
 /**

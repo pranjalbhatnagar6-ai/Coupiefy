@@ -18,10 +18,24 @@ const ELIGIBILITY_OPTIONS: { value: string; label: string }[] = [
   { value: 'first_transaction', label: 'First Transaction Only' },
 ];
 
-/** Discount type options */
+/** Discount type options (backend constraint: fixed / percent / cashback / combined) */
 const DISCOUNT_TYPES: { value: string; label: string }[] = [
   { value: 'percent', label: 'Percent Off (%)' },
   { value: 'fixed', label: 'Flat ₹ Off' },
+  { value: 'cashback', label: 'Cashback' },
+  { value: 'combined', label: 'Combined (Discount + Cashback)' },
+];
+
+/** How the cashback value is expressed */
+const CASHBACK_TYPES: { value: string; label: string }[] = [
+  { value: 'percent', label: 'Cashback %' },
+  { value: 'flat', label: 'Cashback ₹' },
+];
+
+/** Instant-portion convention for combined coupons */
+const INSTANT_TYPES: { value: string; label: string }[] = [
+  { value: 'percent', label: 'Instant Percent Off' },
+  { value: 'fixed', label: 'Instant Flat ₹ Off' },
 ];
 
 /** Helper: format paise to ₹ string */
@@ -76,20 +90,45 @@ export default function UploadCouponPage() {
 
   /**
    * Wire-conversion helpers (backend money contract):
-   *   - originalValue / sellPrice / minPurchase / maxDiscount arrive as integer PAISE
+   *   - originalValue / sellPrice / minPurchase / maxDiscount / cashbackMax arrive as
+   *     integer PAISE
    *   - discountValue: 'percent' = BASIS POINTS (30% → 3000), 'fixed' = RUPEES
-   * The form stores everything in rupees; convert on the way out.
+   *   - cashbackValue: 'percent' cashback = BASIS POINTS, 'flat' cashback = RUPEES
+   * The form stores everything in rupees/percent; convert on the way out.
    */
   const rupeesToPaise = (v?: number): number | undefined => {
     if (v == null) return undefined;
     const p = Math.round(v * 100);
     return p > 0 ? p : undefined;
   };
-  const wireDiscountValue = (): number | undefined => {
+  /** Convert a form-stored percent number to basis points (30 → 3000). */
+  const percentToBps = (v?: number): number | undefined => {
+    if (v == null) return undefined;
+    const bps = Math.round(v * 100);
+    return bps > 0 ? bps : undefined;
+  };
+  const isCombined = formData.discountType === 'combined';
+  const isCashback = formData.discountType === 'cashback';
+  /** Instant portion of the coupon expressed as percent (drives min-purchase needs). */
+  const hasPercentPortion =
+    formData.discountType === 'percent' ||
+    (isCombined && (formData.discountValueType ?? 'percent') === 'percent');
+  const hasCashbackPortion = isCashback || isCombined;
+  /** Percent cashback also needs a min purchase to be verifiable. */
+  const needsMinPurchase =
+    hasPercentPortion ||
+    (hasCashbackPortion && (formData.cashbackType ?? 'percent') === 'percent');
+  /** Wire value for the instant-portion discount (bps when percent, rupees when fixed). */
+  const wireInstantDiscountValue = (): number | undefined => {
     const v = Number(formData.discountValue);
     if (!Number.isFinite(v) || v <= 0) return undefined;
-    // percent → basis points; fixed → rupees (the engine multiplies fixed by 100).
-    return formData.discountType === 'percent' ? Math.round(v * 100) : v;
+    return hasPercentPortion ? percentToBps(v) : v;
+  };
+  /** Wire value for the cashback portion (bps for % cashback, rupees for ₹ cashback). */
+  const wireCashbackValue = (): number | undefined => {
+    const v = Number(formData.cashbackValue);
+    if (!Number.isFinite(v) || v <= 0) return undefined;
+    return formData.cashbackType === 'percent' ? percentToBps(v) : v;
   };
 
   /** Handle file upload */
@@ -130,11 +169,16 @@ export default function UploadCouponPage() {
         expiryAt: formData.expiryAt || undefined,
         originalValue: rupeesToPaise(formData.originalValue),
         discountType: formData.discountType,
-        discountValue: wireDiscountValue(),
+        discountValue: wireInstantDiscountValue(),
         sellPrice: rupeesToPaise(formData.sellPrice),
         minPurchase: rupeesToPaise(formData.minPurchase),
         restrictions: formData.restrictions || undefined,
         maxDiscount: rupeesToPaise(formData.maxDiscount),
+        discountValueType: isCombined ? (formData.discountValueType ?? 'percent') : null,
+        cashbackValue: hasCashbackPortion ? wireCashbackValue() : null,
+        cashbackType: hasCashbackPortion ? (formData.cashbackType ?? 'percent') : null,
+        cashbackConditions: hasCashbackPortion ? formData.cashbackConditions?.trim() || null : null,
+        cashbackMax: hasCashbackPortion ? rupeesToPaise(formData.cashbackMax) : null,
       });
       setVerifyState({ status: 'done', result });
     } catch (err) {
@@ -150,30 +194,29 @@ export default function UploadCouponPage() {
     return '—';
   };
 
-  /** Get platform cut display from verification + sell price */
+  /** Platform fee display — backend is source of truth (18% of sell price);
+   * falls back to the same 18% paise math only before a verify run. */
   const getPlatformCutDisplay = (): string => {
+    if (verifyState.result?.pricing?.commissionPaise != null) {
+      return formatPaise(verifyState.result.pricing.commissionPaise);
+    }
     const sellPrice = formData.sellPrice;
     if (sellPrice != null && sellPrice > 0) {
       const paise = Math.round(sellPrice * 100);
-      const commission = Math.round(paise * 0.08);
-      return formatPaise(commission);
-    }
-    if (verifyState.result?.pricing?.commissionPaise != null) {
-      return formatPaise(verifyState.result.pricing.commissionPaise);
+      return formatPaise(Math.floor((paise * 18) / 100));
     }
     return '—';
   };
 
-  /** Get seller revenue display */
+  /** Seller revenue display — backend is source of truth; 18% paise fallback. */
   const getRevenueDisplay = (): string => {
+    if (verifyState.result?.pricing?.sellerRevenuePaise != null) {
+      return formatPaise(verifyState.result.pricing.sellerRevenuePaise);
+    }
     const sellPrice = formData.sellPrice;
     if (sellPrice != null && sellPrice > 0) {
       const paise = Math.round(sellPrice * 100);
-      const commission = Math.round(paise * 0.08);
-      return formatPaise(paise - commission);
-    }
-    if (verifyState.result?.pricing?.sellerRevenuePaise != null) {
-      return formatPaise(verifyState.result.pricing.sellerRevenuePaise);
+      return formatPaise(paise - Math.floor((paise * 18) / 100));
     }
     return '—';
   };
@@ -185,8 +228,16 @@ export default function UploadCouponPage() {
     if (!formData.title?.trim()) newErrors.title = 'Coupon name is required';
     if (!formData.merchantId?.trim()) newErrors.merchantId = 'Brand / Store name is required';
     if (!formData.description?.trim()) newErrors.description = 'Description is required';
-    if (!formData.discountValue || formData.discountValue <= 0) newErrors.discountValue = 'Discount value must be > 0';
-    if (!formData.originalValue || formData.originalValue <= 0) newErrors.originalValue = 'Original value must be > 0';
+    if (
+      !isCashback &&
+      (!formData.discountValue || Number(formData.discountValue) <= 0)
+    ) newErrors.discountValue = 'Discount value must be > 0';
+    if (hasCashbackPortion && (!formData.cashbackValue || Number(formData.cashbackValue) <= 0)) {
+      newErrors.cashbackValue = 'Cashback value must be > 0';
+    }
+    if (hasCashbackPortion && !formData.cashbackConditions?.trim()) {
+      newErrors.cashbackConditions = 'Cashback conditions are required to verify the cashback benefit';
+    }
     if (!formData.sellPrice || formData.sellPrice <= 0) newErrors.sellPrice = 'Selling price must be > 0';
     if (!formData.expiryAt) newErrors.expiryAt = 'Expiry date & time is required';
     if (!formData.termsConditions?.trim()) newErrors.termsConditions = 'Terms & conditions is required';
@@ -221,8 +272,8 @@ export default function UploadCouponPage() {
         title: formData.title!.trim(),
         description: formData.description!.trim(),
         discountType: formData.discountType!,
-        discountValue: wireDiscountValue()!,
-        originalValue: rupeesToPaise(formData.originalValue)!, // ₹ → paise
+        discountValue: wireInstantDiscountValue() ?? 0,
+        originalValue: rupeesToPaise(formData.originalValue), // optional: ₹ → paise
         sellPrice: rupeesToPaise(formData.sellPrice)!, // ₹ → paise
         minPurchase: rupeesToPaise(formData.minPurchase), // ₹ → paise
         restrictions: formData.restrictions?.trim() || undefined,
@@ -233,6 +284,11 @@ export default function UploadCouponPage() {
         maxDiscount: rupeesToPaise(formData.maxDiscount), // ₹ → paise
         termsConditions: formData.termsConditions!.trim(),
         evidenceImageUrl: formData.evidenceImageUrl || null,
+        discountValueType: isCombined ? (formData.discountValueType ?? 'percent') : null,
+        cashbackValue: hasCashbackPortion ? wireCashbackValue() ?? 0 : null,
+        cashbackType: hasCashbackPortion ? (formData.cashbackType ?? 'percent') : null,
+        cashbackConditions: hasCashbackPortion ? formData.cashbackConditions?.trim() || null : null,
+        cashbackMax: hasCashbackPortion ? rupeesToPaise(formData.cashbackMax) : null,
       };
 
       await createSellerCoupon(payload);
@@ -248,10 +304,32 @@ export default function UploadCouponPage() {
     }
   };
 
-  /** Discount type label for display */
-  const discountLabel = formData.discountType === 'percent'
-    ? `${formData.discountValue}% off`
-    : `₹${formData.discountValue} off`;
+  /** Reusable cashback-style select (pure-cashback + combined rows). */
+  const cashbackTypeSelect = (
+    <div className="flex flex-col gap-gutter-xs">
+      <label htmlFor="cashbackType" className="font-label text-label-md text-on-surface">
+        Cashback Style
+      </label>
+      <select
+        id="cashbackType"
+        value={formData.cashbackType ?? 'percent'}
+        onChange={(e) => handleChange('cashbackType', e.target.value)}
+        className="rounded border border-border bg-surface px-gutter-md py-2.5 font-body text-body-md text-on-surface focus:ring-2 focus:ring-accent/30 focus:outline-none"
+      >
+        {CASHBACK_TYPES.map((opt) => (
+          <option key={opt.value} value={opt.value}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
+  /** Dynamic reference-value label (spec: optional, type-dependent). */
+  const originalValueLabel =
+    formData.discountType === 'fixed'
+      ? 'Coupon Face Value (₹, Optional)'
+      : 'Product MRP / Price (₹, Optional)';
 
   return (
     <div className="grid grid-cols-1 items-start gap-gutter-xl py-gutter-xl pb-section lg:grid-cols-12">
@@ -332,7 +410,7 @@ export default function UploadCouponPage() {
             />
           </div>
 
-          {/* Row 2: Discount Type + Discount Value */}
+          {/* Row 2: Instant discount portion */}
           <div className="grid gap-gutter-md sm:grid-cols-2">
             <div className="flex flex-col gap-gutter-xs">
               <label htmlFor="discountType" className="font-label text-label-md text-on-surface">
@@ -352,22 +430,72 @@ export default function UploadCouponPage() {
               </select>
               {errors.discountType && <span className="font-body text-body-sm text-accent">{errors.discountType}</span>}
             </div>
-            <Input
-              id="discountValue"
-              name="discountValue"
-              label={formData.discountType === 'percent' ? 'Discount %' : 'Flat Discount (₹)'}
-              type="number"
-              step={formData.discountType === 'percent' ? '1' : '0.01'}
-              min="0.01"
-              placeholder={formData.discountType === 'percent' ? 'e.g., 30' : 'e.g., 150'}
-              value={formData.discountValue as number || ''}
-              onChange={(e) => handleNumberChange('discountValue', e.target.value)}
-              error={errors.discountValue}
-            />
+
+            {isCombined ? (
+              <div className="flex flex-col gap-gutter-xs">
+                <label htmlFor="discountValueType" className="font-label text-label-md text-on-surface">
+                  Instant Discount Style
+                </label>
+                <select
+                  id="discountValueType"
+                  value={formData.discountValueType ?? 'percent'}
+                  onChange={(e) => handleChange('discountValueType', e.target.value)}
+                  className="rounded border border-border bg-surface px-gutter-md py-2.5 font-body text-body-md text-on-surface focus:ring-2 focus:ring-accent/30 focus:outline-none"
+                >
+                  {INSTANT_TYPES.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
+
+            {!isCashback && (
+              <Input
+                id="discountValue"
+                name="discountValue"
+                label={
+                  isCombined
+                    ? hasPercentPortion
+                      ? 'Instant Discount %'
+                      : 'Instant Discount (₹)'
+                    : formData.discountType === 'percent'
+                    ? 'Discount %'
+                    : 'Flat Discount (₹)'
+                }
+                type="number"
+                step={hasPercentPortion ? '1' : '0.01'}
+                min="0.01"
+                placeholder={hasPercentPortion ? 'e.g., 30' : 'e.g., 150'}
+                value={formData.discountValue as number || ''}
+                onChange={(e) => handleNumberChange('discountValue', e.target.value)}
+                error={errors.discountValue}
+              />
+            )}
           </div>
 
-          {/* Row 3: Min Purchase + Max Discount (conditional) */}
-          {formData.discountType === 'percent' && (
+          {/* Row 2b: Cashback portion (cashback / combined) */}
+          {hasCashbackPortion && (
+            <div className="grid gap-gutter-md sm:grid-cols-2">
+              {cashbackTypeSelect}
+              <Input
+                id="cashbackValue"
+                name="cashbackValue"
+                label={formData.cashbackType === 'percent' ? 'Cashback %' : 'Cashback (₹)'}
+                type="number"
+                step={formData.cashbackType === 'percent' ? '1' : '0.01'}
+                min="0.01"
+                placeholder={formData.cashbackType === 'percent' ? 'e.g., 5' : 'e.g., 100'}
+                value={formData.cashbackValue as number || ''}
+                onChange={(e) => handleNumberChange('cashbackValue', e.target.value)}
+                error={errors.cashbackValue}
+              />
+            </div>
+          )}
+
+          {/* Row 3: Min purchase (percent instant or % cashback) */}
+          {needsMinPurchase && (
             <div className="grid gap-gutter-md sm:grid-cols-2">
               <Input
                 id="minPurchase"
@@ -381,18 +509,59 @@ export default function UploadCouponPage() {
                 onChange={(e) => handleNumberChange('minPurchase', e.target.value)}
                 error={errors.minPurchase}
               />
-              <Input
-                id="maxDiscount"
-                name="maxDiscount"
-                label='"Upto" Max Discount (₹)'
-                type="number"
-                step="1"
-                min="1"
-                placeholder="e.g., 900"
-                value={formData.maxDiscount as number || ''}
-                onChange={(e) => handleNumberChange('maxDiscount', e.target.value)}
-                error={errors.maxDiscount}
-              />
+              {hasPercentPortion && (
+                <Input
+                  id="maxDiscount"
+                  name="maxDiscount"
+                  label='"Upto" Max Discount (₹, Optional)'
+                  type="number"
+                  step="1"
+                  min="1"
+                  placeholder="e.g., 900"
+                  value={formData.maxDiscount as number || ''}
+                  onChange={(e) => handleNumberChange('maxDiscount', e.target.value)}
+                  error={errors.maxDiscount}
+                />
+              )}
+            </div>
+          )}
+
+          {/* Row 3b: Cashback "upto" cap + conditions (cashback / combined) */}
+          {hasCashbackPortion && (
+            <div className="flex flex-col gap-gutter-md sm:flex-row">
+              {formData.cashbackType === 'percent' && (
+                <div className="flex flex-col gap-gutter-xs sm:flex-1">
+                  <label htmlFor="cashbackMax" className="font-label text-label-md text-on-surface">
+                    "Upto" Cashback Max (₹, Optional)
+                  </label>
+                  <input
+                    id="cashbackMax"
+                    type="number"
+                    step="1"
+                    min="1"
+                    placeholder="e.g., 200"
+                    value={formData.cashbackMax as number || ''}
+                    onChange={(e) => handleNumberChange('cashbackMax', e.target.value)}
+                    className="rounded border border-border bg-surface px-gutter-md py-2.5 font-body text-body-md text-on-surface focus:ring-2 focus:ring-accent/30 focus:outline-none"
+                  />
+                </div>
+              )}
+              <div className="flex flex-col gap-gutter-xs sm:flex-1">
+                <label htmlFor="cashbackConditions" className="font-label text-label-md text-on-surface">
+                  Cashback Conditions (Required)
+                </label>
+                <textarea
+                  id="cashbackConditions"
+                  rows={2}
+                  placeholder="e.g., Cashback credited to Coupiefy wallet within 48 hrs after order completion; max 1 per user"
+                  value={formData.cashbackConditions as string || ''}
+                  onChange={(e) => handleChange('cashbackConditions', e.target.value)}
+                  className="rounded border border-border bg-surface px-gutter-md py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:ring-2 focus:ring-accent/30 focus:outline-none resize-y"
+                />
+                {errors.cashbackConditions && (
+                  <span className="font-body text-body-sm text-accent">{errors.cashbackConditions}</span>
+                )}
+              </div>
             </div>
           )}
 
@@ -512,16 +681,16 @@ export default function UploadCouponPage() {
             </div>
           </div>
 
-          {/* Row 10: Original Value (Coupon Price) */}
+          {/* Row 10: Reference value (optional) + Selling Price */}
           <div className="grid gap-gutter-md sm:grid-cols-2">
             <Input
               id="originalValue"
               name="originalValue"
-              label="Original Coupon Value (₹)"
+              label={originalValueLabel}
               type="number"
               step="1"
               min="1"
-              placeholder="e.g., 1500"
+              placeholder={formData.discountType === 'fixed' ? 'e.g., 500' : 'e.g., 1500'}
               value={formData.originalValue as number || ''}
               onChange={(e) => handleNumberChange('originalValue', e.target.value)}
               error={errors.originalValue}
@@ -545,7 +714,7 @@ export default function UploadCouponPage() {
           {/* Computed Revenue Lines */}
           <div className="grid gap-gutter-md sm:grid-cols-3 pt-gutter-sm">
             <div className="flex flex-col gap-gutter-xs rounded-md border border-border bg-surface p-gutter-md">
-              <span className="font-label text-label-sm text-on-surface-muted">Platform Cut (8%)</span>
+              <span className="font-label text-label-sm text-on-surface-muted">Platform Fee (18%)</span>
               <span className="font-code text-body-md text-on-surface">{getPlatformCutDisplay()}</span>
             </div>
             <div className="flex flex-col gap-gutter-xs rounded-md border border-border bg-surface p-gutter-md">
@@ -625,17 +794,33 @@ export default function UploadCouponPage() {
                       <span className="font-code text-body-md text-on-surface">{formatPaise(verifyState.result.pricing.maxSellPricePaise)}</span>
                     </div>
                     <div className="flex flex-col gap-gutter-xs">
-                      <span className="font-label text-label-sm text-on-surface-muted">Platform Cut (8%)</span>
+                      <span className="font-label text-label-sm text-on-surface-muted">Platform Fee (18%)</span>
                       <span className="font-code text-body-md text-on-surface">{formatPaise(verifyState.result.pricing.commissionPaise)}</span>
                     </div>
                     <div className="sm:col-span-3 flex flex-col gap-gutter-xs">
                       <span className="font-label text-label-sm text-on-surface-muted">Your Revenue (at max price)</span>
                       <span className="font-code text-body-md text-verified-text">{formatPaise(verifyState.result.pricing.sellerRevenuePaise)}</span>
                     </div>
+                    {(verifyState.result.pricing.instantBenefitPaise != null ||
+                      verifyState.result.pricing.cashbackBenefitPaise != null) && (
+                      <div className="sm:col-span-3 flex flex-col gap-gutter-xs">
+                        <span className="font-label text-label-sm text-on-surface-muted">Benefit Split</span>
+                        <span className="font-code text-body-sm text-on-surface">
+                          Instant: {formatPaise(verifyState.result.pricing.instantBenefitPaise)} ·
+                          Cashback: {formatPaise(verifyState.result.pricing.cashbackBenefitPaise)}
+                        </span>
+                      </div>
+                    )}
+                    {hasCashbackPortion && !verifyState.result.pricing.cashbackVerified && (
+                      <p className="sm:col-span-3 font-body text-body-sm text-on-surface-muted">
+                        Cashback not verified — add cashback conditions so the cashback benefit can be confirmed.
+                      </p>
+                    )}
                   </div>
                   {!verifyState.result.pricing.verifiable && (
                     <p className="mt-2 font-body text-body-sm text-on-surface-muted">
-                      To get a verified max price, provide Minimum Purchase and "Upto" Max Discount for percentage coupons.
+                      To get a verified max price: percent coupons need Minimum Purchase (and optionally "Upto" Max
+                      Discount); cashback &amp; combined coupons need cashback value + conditions.
                     </p>
                   )}
                 </div>

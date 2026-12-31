@@ -89,6 +89,11 @@ async function createDraft(req, res) {
       maxDiscount,
       termsConditions,
       evidenceImageUrl,
+      discountValueType,
+      cashbackValue,
+      cashbackType,
+      cashbackConditions,
+      cashbackMax,
     } = req.body;
 
     if (!code || typeof code !== 'string') {
@@ -135,11 +140,17 @@ async function createDraft(req, res) {
 const { computeSellerPricing, sellerRevenueFor } = require('../lib/sellerPricing');
     const maxDiscountPaise = maxDiscount != null && Number(maxDiscount) > 0 ? Math.round(Number(maxDiscount)) : 0;
     const minPurchasePaise = minPurchase != null && Number(minPurchase) > 0 ? Math.round(Number(minPurchase)) : 0;
+    const cashbackMaxPaise = cashbackMax != null && Number(cashbackMax) > 0 ? Math.round(Number(cashbackMax)) : 0;
     const pricing = computeSellerPricing({
       discountType,
       discountValue: typeof discountValue === 'number' ? discountValue : 0,
       maxDiscountPaise,
       minPurchasePaise,
+      discountValueType,
+      cashbackValue: typeof cashbackValue === 'number' ? cashbackValue : 0,
+      cashbackType: cashbackType || 'percent',
+      cashbackConditions: typeof cashbackConditions === 'string' ? cashbackConditions : null,
+      cashbackMaxPaise,
     });
     const sellPricePaise = paiseOf(sellPrice);
     if (pricing.verifiable && sellPricePaise > pricing.maxSellPricePaise) {
@@ -204,6 +215,11 @@ const { computeSellerPricing, sellerRevenueFor } = require('../lib/sellerPricing
       maxDiscount: maxDiscount != null ? Number(maxDiscount) : null,
       termsConditions: termsConditions || null,
       evidenceImageUrl: evidenceImageUrl || null,
+      discountValueType: discountValueType || null,
+      cashbackValue: typeof cashbackValue === 'number' ? cashbackValue : null,
+      cashbackType: cashbackType || null,
+      cashbackConditions: typeof cashbackConditions === 'string' ? cashbackConditions : null,
+      cashbackMax: cashbackMax != null ? Number(cashbackMax) : null,
     });
 
     // 8. Audit the creation event — never log the plaintext code.
@@ -213,7 +229,7 @@ const { computeSellerPricing, sellerRevenueFor } = require('../lib/sellerPricing
       action: 'coupon_create',
       targetType: 'coupon',
       targetId: coupon.id,
-      payload: { method, status: dbStatus, reasonCount: pipelineResult.reasons.length, commissionPaise: commissionPaiseVal, sellerRevenuePaise },
+      payload: { method, status: dbStatus, reasonCount: pipelineResult.reasons.length, commissionPaise: commissionPaiseVal, sellerRevenuePaise, instantBenefitPaise: pricing.instantBenefitPaise ?? null, cashbackBenefitPaise: pricing.cashbackBenefitPaise ?? null, cashbackVerified: pricing.cashbackVerified ?? false },
       ip: req.ip,
     });
 
@@ -237,6 +253,11 @@ const { computeSellerPricing, sellerRevenueFor } = require('../lib/sellerPricing
       maxDiscount: coupon.maxDiscount,
       termsConditions: coupon.termsConditions,
       evidenceImageUrl: coupon.evidenceImageUrl,
+      discountValueType: coupon.discountValueType ?? null,
+      cashbackValue: coupon.cashbackValue ?? null,
+      cashbackType: coupon.cashbackType ?? null,
+      cashbackConditions: coupon.cashbackConditions ?? null,
+      cashbackMax: coupon.cashbackMax ?? null,
     });
   } catch (err) {
     if (err.message && err.message.startsWith('coupon code')) {

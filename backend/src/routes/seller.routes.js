@@ -153,6 +153,11 @@ router.post('/coupons/verify', verifyToken, async (req, res) => {
       sellPrice,
       minPurchase,
       restrictions,
+      discountValueType,
+      cashbackValue,
+      cashbackType,
+      cashbackConditions,
+      cashbackMax,
     } = req.body || {};
     if (!code) {
       const err = badRequest('code is required', 'missing_code');
@@ -202,11 +207,18 @@ router.post('/coupons/verify', verifyToken, async (req, res) => {
       const maxDiscountPaise = Number.isFinite(maxDiscountPaiseRaw) && maxDiscountPaiseRaw > 0 ? Math.round(maxDiscountPaiseRaw) : 0;
       const minPurchasePaiseRaw = req.body && req.body.minPurchase != null ? Number(req.body.minPurchase) : 0;
       const minPurchasePaise = Number.isFinite(minPurchasePaiseRaw) && minPurchasePaiseRaw > 0 ? Math.round(minPurchasePaiseRaw) : 0;
+      const cashbackMaxPaiseRaw = req.body && req.body.cashbackMax != null ? Number(req.body.cashbackMax) : 0;
+      const cashbackMaxPaise = Number.isFinite(cashbackMaxPaiseRaw) && cashbackMaxPaiseRaw > 0 ? Math.round(cashbackMaxPaiseRaw) : 0;
       const computed = computeSellerPricing({
         discountType: discountType || 'percent',
         discountValue: typeof discountValue === 'number' ? discountValue : 0,
         maxDiscountPaise,
         minPurchasePaise,
+        discountValueType,
+        cashbackValue: typeof cashbackValue === 'number' ? cashbackValue : 0,
+        cashbackType: cashbackType || 'percent',
+        cashbackConditions: typeof cashbackConditions === 'string' ? cashbackConditions : null,
+        cashbackMaxPaise,
       });
       // Live calculator snapshot for the entered sell price (may be null when
       // the seller hasn't chosen a price yet — frontend handles null).
@@ -218,6 +230,9 @@ router.post('/coupons/verify', verifyToken, async (req, res) => {
         maxSellPricePaise: computed.maxSellPricePaise,
         commissionPaise: revenue.commissionPaise,
         sellerRevenuePaise: revenue.sellerRevenuePaise,
+        instantBenefitPaise: computed.instantBenefitPaise,
+        cashbackBenefitPaise: computed.cashbackBenefitPaise,
+        cashbackVerified: computed.cashbackVerified,
       };
     }
     // 'rejected' → no auto-approved pricing (frontend shows verification errors)

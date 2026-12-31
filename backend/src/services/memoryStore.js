@@ -245,6 +245,12 @@ const store = {
       eligibility: fields.eligibility || null,
       maxDiscount: fields.maxDiscount != null ? Number(fields.maxDiscount) : null,
       termsConditions: fields.termsConditions || null,
+      // Pricing v2: instant-portion value type + separate cashback benefit
+      discountValueType: fields.discountValueType || null,
+      cashbackValue: fields.cashbackValue != null ? Number(fields.cashbackValue) : null,
+      cashbackType: fields.cashbackType || null,
+      cashbackConditions: fields.cashbackConditions || null,
+      cashbackMax: fields.cashbackMax != null ? Number(fields.cashbackMax) : null,
       createdAt: now,
       updatedAt: now,
     };

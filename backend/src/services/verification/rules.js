@@ -96,13 +96,19 @@ function checkSellPrice(sellPrice, originalValue, discountType, discountValue) {
 
   // Additional: discount must be > 0 — if discountType is FIXED, discountValue is rupees off;
   // if PERCENT, discountValue is basis points (must be > 0 to actually discount).
-  const effectiveDiscountPositive =
-    discountType === 'fixed'
-      ? discountValue > 0
-      : discountValue > 0 && discountValue <= 10000;
+  // For 'combined' the instant-portion discount still needs a positive discountValue;
+  // the cashback-portion verifiability is handled by the pricing engine (sellerPricing.js).
+  // For pure 'cashback' the discount lives in cashbackValue (checked by the pricing
+  // engine), so this rule skips the positive-discount requirement here.
+  if (discountType !== 'cashback') {
+    const effectiveDiscountPositive =
+      discountType === 'fixed'
+        ? discountValue > 0
+        : discountValue > 0 && discountValue <= 10000;
 
-  if (!effectiveDiscountPositive) {
-    reasons.push('discount configuration must specify a positive discount');
+    if (!effectiveDiscountPositive) {
+      reasons.push('discount configuration must specify a positive discount');
+    }
   }
 
   return reasons.length ? { ok: false, reasons } : { ok: true };
